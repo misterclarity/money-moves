@@ -13,7 +13,10 @@ The web version loads the music separately so the first load is smaller, and cac
 
 ## Features
 
-- **3D board** built with [A-Frame](https://aframe.io) 1.8.0. Drag to rotate, pinch or scroll to zoom, and tap a tile to see what it does.
+- **3D board** built with [A-Frame](https://aframe.io) 1.8.0. Drag to rotate, pinch or scroll to zoom, and tap a tile or building to see what it does.
+- **A town that grows with the game:** every tile has its own little 3D landmark (a bank with a piggy bank, a stock-market chart that follows the real prices, a campfire at Budget Bootcamp, a siren at Overspent, a spinning coin at Payday, …). Each venture is built as its own business when someone buys it (lemonade stand, dog house, schoolhouse, bakery with a giant cupcake, bike garage, video studio, a startup tower with a rocket that launches, …) and grows taller with every ⭐ upgrade, with a flag and border in the owner's colour.
+- **Money you can see:** coins fly between players, buildings, the bank and the piggy bank in the middle whenever money moves; amounts float up over the tokens; coin towers in the middle show everyone's net worth. Tokens wear what their players have achieved: a 🎓 graduation cap for a course, a 🛡️ shield when insured, a crown for the leader, a golden ring at the savings goal, and an iron ball and chain that grows with debt.
+- **Animation:** the town rises when a game starts, tokens squash and stretch as they hop, the current player's token breathes, markets crash and boom with big arrows, badges pop up as medals, and the winner gets confetti. Slow devices automatically switch to fewer pixels and no shadows.
 - **2–4 players**: people on one device, CPU players, or friends on their own devices.
 - **Payday budget:** at every Payday you split your paycheck with sliders into needs & bills (cash), wants (fun money) and savings. Presets: ⚖️ 50/30/20, 🐷 Super saver and 🎉 Fun first. You can let the game reuse your split automatically and change it any time under 💰 Money.
 - **Fun money vs. impulse buys:** treats at the Impulse Mall paid from fun money count as planned. Anything beyond that comes out of your cash and counts as an impulse buy on the report card.
