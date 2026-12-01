@@ -316,6 +316,15 @@ textarea.code{width:100%;min-height:62px;font:11.5px/1.35 ui-monospace,Menlo,Con
 .coach-target{outline:3px solid #ffc83d!important;outline-offset:3px;border-radius:14px;animation:cpulse 1.4s ease-in-out infinite}
 @keyframes cpulse{0%,100%{outline-color:#ffc83d}50%{outline-color:rgba(255,200,61,.35)}}
 body.coaching #toasts{opacity:.18;transition:opacity .2s}
+/* wellbeing */
+.wbrow{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:11.5px;color:var(--muted);margin-top:5px;column-gap:6px}
+.wbrow b{color:var(--ink);font-variant-numeric:tabular-nums}
+.wbrow.low span,.wbrow.low b{color:#ff8fa3}
+.wbbar{grid-column:1/-1;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:2px}
+.wbbar i{display:block;height:100%;border-radius:3px;transition:width .4s}
+.wbbar.big{height:8px;margin:6px 0 4px}
+.wbnum{float:right;font-weight:800}
+@media (max-width:560px){ .wbrow{margin-top:3px;font-size:11px} .wbbar{height:4px} }
 
 </style>
 <script>
@@ -339,13 +348,13 @@ const GOALS = [
 ];
 const DIFFS = {
   easy:  { name:'Easy', sub:'Budget basics', emoji:'🌱', lvl:0, start:400, upgrades:false, tax:false, sellOff:false, credit:false, inflation:false, quizOpts:3,
-           feats:['💵 Payday budget, savings &amp; interest','🏪 Buy and trade ventures, collect customer fees','📈 Invest in an index fund — prices move every round','🛡️ Insurance &amp; 🎓 courses that raise your paycheck','🧠 Money Quiz with 3 choices','🛟 Safety net: no debt or bankruptcy — if you can’t pay, you go to Budget Bootcamp','💝 “Give Back” tile instead of taxes'],
+           feats:['💵 Payday budget, savings &amp; interest','😊 Wellbeing: plan some fun, or burn out','🏪 Buy and trade ventures, collect customer fees','📈 Invest in an index fund — prices move every round','🛡️ Insurance &amp; 🎓 courses that raise your paycheck','🧠 Money Quiz with 3 choices','🛟 Safety net: no debt or bankruptcy — if you can’t pay, you go to Budget Bootcamp','💝 “Give Back” tile instead of taxes'],
            de:{ name:'Leicht', sub:'Budget-Grundlagen',
-           feats:['💵 Zahltag-Budget, Sparen &amp; Zinsen','🏪 Unternehmen kaufen und tauschen, Kundengebühren kassieren','📈 In einen Indexfonds investieren – die Kurse ändern sich jede Runde','🛡️ Versicherung &amp; 🎓 Kurse für ein höheres Gehalt','🧠 Geld-Quiz mit 3 Antworten','🛟 Sicherheitsnetz: keine Schulden, keine Pleite – wer nicht zahlen kann, muss ins Budget-Bootcamp','💝 „Spenden“-Feld statt Steuern'] } },
+           feats:['💵 Zahltag-Budget, Sparen &amp; Zinsen','😊 Wohlbefinden: Spaß einplanen, sonst droht Burnout','🏪 Unternehmen kaufen und tauschen, Kundengebühren kassieren','📈 In einen Indexfonds investieren – die Kurse ändern sich jede Runde','🛡️ Versicherung &amp; 🎓 Kurse für ein höheres Gehalt','🧠 Geld-Quiz mit 3 Antworten','🛟 Sicherheitsnetz: keine Schulden, keine Pleite – wer nicht zahlen kann, muss ins Budget-Bootcamp','💝 „Spenden“-Feld statt Steuern'] } },
   medium:{ name:'Medium', sub:'Real-world costs', emoji:'⚖️', lvl:1, start:300, upgrades:true, tax:true, sellOff:true, credit:false, inflation:false, quizOpts:4,
-           feats:['✅ Everything in Easy','⭐ Upgrade ventures (a full set unlocks ⭐⭐ and ⭐⭐⭐)','🚀 A riskier single stock to invest in','🧾 Income tax &amp; bigger surprise costs','🏚️ Short on cash? Ventures get sold at half price','💥 Can’t pay at all = bankrupt'],
+           feats:['✅ Everything in Easy','⭐ Upgrade ventures (a full set unlocks ⭐⭐ and ⭐⭐⭐)','🚀 A riskier single stock to invest in','🧾 Income tax taken from every paycheck &amp; bigger surprise costs','🏚️ Short on cash? Ventures get sold at half price','💥 Can’t pay at all = bankrupt'],
            de:{ name:'Mittel', sub:'Echte Kosten',
-           feats:['✅ Alles aus „Leicht“','⭐ Unternehmen ausbauen (eine ganze Gruppe schaltet ⭐⭐ und ⭐⭐⭐ frei)','🚀 Eine riskantere Einzelaktie zum Investieren','🧾 Einkommensteuer &amp; größere Überraschungskosten','🏚️ Zu wenig Geld? Unternehmen werden zum halben Preis verkauft','💥 Gar nicht zahlen können = pleite'] } },
+           feats:['✅ Alles aus „Leicht“','⭐ Unternehmen ausbauen (eine ganze Gruppe schaltet ⭐⭐ und ⭐⭐⭐ frei)','🚀 Eine riskantere Einzelaktie zum Investieren','🧾 Einkommensteuer wird vom Gehalt abgezogen &amp; größere Überraschungskosten','🏚️ Zu wenig Geld? Unternehmen werden zum halben Preis verkauft','💥 Gar nicht zahlen können = pleite'] } },
   hard:  { name:'Hard', sub:'Credit & debt', emoji:'🔥', lvl:2, start:250, upgrades:true, tax:true, sellOff:true, credit:true, inflation:true, quizOpts:4,
            feats:['✅ Everything in Medium','💳 Borrow money — loans cover shortfalls too','📊 Credit score sets your interest rate and borrowing limit','📅 Minimum debt payment due at every Payday, before your paycheck arrives — miss it and your score drops','📈 Inflation: prices rise 10% every 5 rounds','🛒 Credit-card, buy-now-pay-later &amp; payday-loan cards'],
            de:{ name:'Schwer', sub:'Kredit & Schulden',
@@ -380,7 +389,7 @@ const TILES = [
   {t:'venture',g:'D', name:'Web Design',     emoji:'💻', price:180, de:{name:'Webdesign'}},
   {t:'life',      name:'Life Happens',    emoji:'🎲', de:{name:'Lebenskarte'}},
   {t:'venture',g:'D', name:'Video Channel',  emoji:'🎬', price:200, de:{name:'Videokanal'}},
-  {t:'tax',       name:'Income Tax',      emoji:'🧾', de:{name:'Einkommensteuer'}},
+  {t:'tax',       name:'Tax Office',      emoji:'🧾', de:{name:'Finanzamt'}},
   {t:'venture',g:'D', name:'App Startup',    emoji:'🚀', price:220, de:{name:'App-Startup'}}
 ];
 const DESC = {
@@ -392,7 +401,7 @@ const DESC = {
   mall:{en:'Temptation! Decide whether to buy something you want. Treats paid from your fun money are planned — anything beyond that is an impulse buy.', de:'Versuchung! Entscheide, ob du dir etwas kaufst. Was aus deinem Spaß-Geld bezahlt wird, ist eingeplant – alles darüber hinaus ist ein Spontankauf.'},
   bank:{en:'Land here for a 10% bonus on your savings balance. The more you have saved, the bigger the bonus.', de:'Landest du hier, bekommst du 10 % Bonus auf dein Erspartes. Je mehr du gespart hast, desto größer der Bonus.'},
   bill:{en:'A fixed expense you pay every time you land here.', de:'Eine Fixkosten-Rechnung, die du jedes Mal zahlst, wenn du hier landest.'},
-  tax:{en:'Pay 10% of the cash in your wallet (minimum {$10}). Savings and fun money aren’t taxed in this game.', de:'Zahl 10 % deines Bargelds (mindestens {$10}). Erspartes und Spaß-Geld werden in diesem Spiel nicht besteuert.'},
+  tax:{en:'Income tax on your paycheck is already taken out at Payday. Here you pay 10% tax on the side-hustle income your ventures earned since your last visit.', de:'Die Einkommensteuer auf dein Gehalt wird schon am Zahltag abgezogen. Hier zahlst du 10 % Steuer auf den Nebenverdienst, den deine Unternehmen seit deinem letzten Besuch eingebracht haben.'},
   give:{en:'No taxes on Easy! Instead, choose whether to donate {$10} to a cause you care about.', de:'Auf „Leicht“ gibt es keine Steuern! Stattdessen entscheidest du, ob du {$10} für einen guten Zweck spendest.'},
   bootcamp:{en:'Just visiting! If you overspend you get sent here and sit out a turn (or pay {fee} to leave early).', de:'Nur zu Besuch! Wer zu viel ausgibt, muss hierher und eine Runde aussetzen (oder {fee} zahlen, um früher zu gehen).'},
   market:{en:'Prices move every round. Land here to collect a 3% dividend on your index fund and to buy or sell. Investing can grow your money faster than savings — but it can also fall.', de:'Die Kurse ändern sich jede Runde. Landest du hier, bekommst du 3 % Dividende auf deinen Indexfonds und kannst kaufen oder verkaufen. Investieren kann dein Geld schneller wachsen lassen als Sparen – aber es kann auch fallen.'},
@@ -412,6 +421,7 @@ const LESSON = {
   gobootcamp:{en:'Overspending happens when you don’t track. A budget is a plan, not a punishment.', de:'Zu viel ausgeben passiert, wenn man nicht mitschreibt. Ein Budget ist ein Plan, keine Strafe.'},
   venture:{en:'Assets earn money for you. Buying something that earns income is investing, not just spending.', de:'Vermögenswerte verdienen Geld für dich. Etwas zu kaufen, das Einkommen bringt, ist Investieren – nicht nur Ausgeben.'},
   trade:{en:'A good trade helps both sides. Think about what a venture will EARN you, not just its price — completing a set doubles your fees.', de:'Ein guter Tausch hilft beiden Seiten. Denk daran, was ein Unternehmen dir EINBRINGT, nicht nur an den Preis – eine ganze Gruppe verdoppelt deine Gebühren.'},
+  wellbeing:{en:'Money is a tool for a good life. Plan some fun into every budget: time with friends, sport and experiences lift your mood more, and for longer, than buying stuff. Cut all fun and you burn out.', de:'Geld ist ein Werkzeug für ein gutes Leben. Plan in jedes Budget etwas Spaß ein: Zeit mit Freunden, Sport und Erlebnisse heben die Stimmung stärker und länger als neue Sachen. Wer jeden Spaß streicht, brennt aus.'},
   insurance:{en:'Insurance: many people each pay a small premium, and the money pays for the few who have bad luck. On average you pay more than you get back, but a big loss can’t knock you out.', de:'Versicherung: Viele zahlen eine kleine Prämie, und davon wird der Schaden der wenigen bezahlt, die Pech haben. Im Schnitt zahlst du mehr ein, als du zurückbekommst – aber ein großer Schaden wirft dich nicht um.'},
   education:{en:'Education is an investment: you pay now and earn more at every Payday after. The earlier you start, the more Paydays it pays off.', de:'Bildung ist eine Investition: Du zahlst jetzt und verdienst danach an jedem Zahltag mehr. Je früher du anfängst, desto öfter zahlt es sich aus.'},
   budget:{en:'50/30/20 rule: about half for needs and bills, 30% for wants, 20% for savings. Adjust it to your goals!', de:'50/30/20-Regel: etwa die Hälfte für Bedürfnisse und Rechnungen, 30 % für Wünsche, 20 % fürs Sparen. Pass sie an deine Ziele an!'}
@@ -596,6 +606,8 @@ const TIPS = [
   {t:'<b>Insurance</b> (in 💰 Money) costs a little at every Payday and covers big repair bills from Life Happens cards — you only pay the deductible.', de:'<b>Versicherung</b> (unter 💰 Geld) kostet an jedem Zahltag ein bisschen und übernimmt große Reparaturkosten von Lebenskarten – du zahlst nur den Selbstbehalt.'},
   {t:'<b>Invest in yourself:</b> a 🎓 course (in 💰 Money) raises your paycheck for the rest of the game. Early is better!', de:'<b>Investier in dich selbst:</b> Ein 🎓 Kurs (unter 💰 Geld) erhöht dein Gehalt für den Rest des Spiels. Je früher, desto besser!'},
   {t:'<b>Investing:</b> the 📈 index fund usually grows faster than savings, but it can drop. Don’t invest money you’ll need soon.', de:'<b>Investieren:</b> Der 📈 Indexfonds wächst meist schneller als Erspartes, kann aber fallen. Investier kein Geld, das du bald brauchst.'},
+  {t:'<b>Wellbeing:</b> your 😊 drops at every Payday. Spend some fun money on a concert, a massage or a sports club — or you may burn out.', de:'<b>Wohlbefinden:</b> Dein 😊 sinkt an jedem Zahltag. Gib etwas Spaß-Geld für ein Konzert, eine Massage oder einen Sportverein aus – sonst brennst du vielleicht aus.'},
+  {t:'<b>Gross vs. net pay:</b> on Medium and Hard, income tax is taken out of your paycheck before you can budget it.', de:'<b>Brutto und netto:</b> Auf „Mittel“ und „Schwer“ wird die Einkommensteuer vom Gehalt abgezogen, bevor du es einplanen kannst.', lvl:1},
   {t:'<b>Badges:</b> smart money moves unlock 🏅 badges. See your collection on the start screen.', de:'<b>Abzeichen:</b> Kluge Geld-Entscheidungen schalten 🏅 Abzeichen frei. Deine Sammlung siehst du auf dem Startbildschirm.'},
   {t:'<b>Keep a cash cushion.</b> Life Happens cards can hit hard when your wallet is empty.', de:'<b>Behalte einen Bargeld-Puffer.</b> Lebenskarten können hart treffen, wenn die Geldbörse leer ist.'},
   {t:'<b>Ventures are assets:</b> they pay side-hustle income every Payday, even if no one visits.', de:'<b>Unternehmen sind Vermögenswerte:</b> Sie bringen an jedem Zahltag Nebenverdienst – auch ohne Kundschaft.'},
@@ -630,6 +642,7 @@ const BADGES = [
   {id:'learner',  e:'🎓', name:'Lifelong Learner',how:'Finish a course.',                                            de:{name:'Lernprofi',          how:'Schließ einen Kurs ab.'}},
   {id:'longterm', e:'🧘', name:'Long-Term Investor', how:'Keep at least {$50} in the index fund for 8 rounds in a row.', de:{name:'Langfristig investiert', how:'Halte 8 Runden lang mindestens {$50} im Indexfonds.'}},
   {id:'diverse',  e:'🧺', name:'Diversified',     how:'Have savings, investments and a venture at the same time.', de:{name:'Gut gestreut',     how:'Hab gleichzeitig Erspartes, Investments und ein Unternehmen.'}},
+  {id:'balanced', e:'☀️', name:'Balanced Life',   how:'Keep your wellbeing at 60 or more at 4 Paydays in a row.', de:{name:'Gute Balance', how:'Halte dein Wohlbefinden an 4 Zahltagen hintereinander bei 60 oder mehr.'}},
   {id:'giver',    e:'💝', name:'Giver',           how:'Donate to a good cause.', only:0,                             de:{name:'Großes Herz',        how:'Spende für einen guten Zweck.'}},
   {id:'debtfree', e:'🏆', name:'Debt Destroyer',  how:'Pay off all your debt after borrowing.', only:2,              de:{name:'Schuldenfrei',       how:'Zahl nach einem Kredit alle Schulden zurück.'}},
   {id:'credit',   e:'📈', name:'Credit Star',     how:'Reach a credit score of 750.', only:2,                        de:{name:'Bonitäts-Star',      how:'Erreiche eine Bonität von 750.'}},
@@ -655,8 +668,20 @@ const GUIDE_STEPS = {
   budget:{en:'<b>Payday!</b> Split your paycheck: needs &amp; bills stay as cash, wants become fun money, the rest is saved. Not sure? Tap <b>50/30/20</b>.', de:'<b>Zahltag!</b> Teil dein Gehalt auf: Bedürfnisse &amp; Rechnungen bleiben Bargeld, Wünsche werden Spaß-Geld, der Rest wird gespart. Unsicher? Tipp auf <b>50/30/20</b>.'},
   goal:{en:'This bar is your savings goal. Reach it by the end of the game for a bonus.', de:'Dieser Balken ist dein Sparziel. Erreichst du es bis zum Spielende, gibt es einen Bonus.'},
   market:{en:'The stock market moves every round. Tap here to see prices — or invest under 💰 Money.', de:'Die Börse bewegt sich jede Runde. Tipp hier, um die Kurse zu sehen – investieren kannst du unter 💰 Geld.'},
+  wellbeing:{en:'Your 😊 wellbeing is getting low. Spend some fun money on an activity in 💰 Money — a sports club, a concert or a massage — or you may burn out.', de:'Dein 😊 Wohlbefinden wird niedrig. Gib unter 💰 Geld etwas Spaß-Geld für eine Aktivität aus – Sportverein, Konzert oder Massage –, sonst brennst du vielleicht aus.'},
   trade:{en:'You own 2 or more ventures. Complete a color set with <b>🤝 Trade</b> in 🏪 Ventures — full sets double your fees.', de:'Du besitzt 2 oder mehr Unternehmen. Vervollständige eine Farbgruppe mit <b>🤝 Tauschen</b> unter 🏪 Unternehmen – ganze Gruppen verdoppeln deine Gebühren.'}
 };
+
+/* 😊 wellbeing: it drops a little at every Payday; time off and experiences bring it back up */
+const WELLBEING = [
+  {id:'park',    e:'🌳', name:'Park day with friends',      cost:0,   gain:5,  free:true, de:{name:'Parktag mit Freunden'}},
+  {id:'culture', e:'🎭', name:'Concert, theatre or museum', cost:30,  gain:12, de:{name:'Konzert, Theater oder Museum'}},
+  {id:'massage', e:'💆', name:'Massage',                    cost:40,  gain:15, de:{name:'Massage'}},
+  {id:'retreat', e:'🏞️', name:'Weekend retreat',            cost:110, gain:35, de:{name:'Wochenend-Auszeit'}}
+];
+const CLUB = {e:'⚽', name:'Sports club', fee:20, gain:7, de:{name:'Sportverein'}};
+const WB_START = 60, WB_BURNOUT = 15, WB_DECAY = [10, 12, 14];   // decay per Payday on Easy / Medium / Hard
+const TAX_RATE = 0.10;
 
 /* ---------------- language & currency ----------------
    UI text goes through L('English text', {params}); German comes from the DE dictionary.
@@ -712,7 +737,6 @@ const DE = {
 'Want it… or skip it?':'Kaufen … oder lassen?',
 '+10% on savings':'+10 % aufs Ersparte',
 'Go to Bootcamp':'Ab ins Bootcamp',
-'Pay 10% of cash':'10 % vom Bargeld',
 'Give Back':'Spenden',
 'Donate {m}?':'{m} spenden?',
 'Music is off':'Musik ist aus',
@@ -765,10 +789,6 @@ const DE = {
 '📱 {n} paid the {m} phone bill.':'📱 {n} hat die Handyrechnung über {m} bezahlt.',
 'Phone bill due':'Handyrechnung fällig',
 'You pay {m}.':'Du zahlst {m}.',
-'🧾 {n} paid {m} income tax.':'🧾 {n} hat {m} Einkommensteuer gezahlt.',
-'Income tax':'Einkommensteuer',
-'10% of your cash: you pay {m}.':'10 % deines Bargelds: Du zahlst {m}.',
-'Savings and fun money weren’t taxed — one more reason to budget.':'Erspartes und Spaß-Geld wurden nicht besteuert – noch ein Grund für ein Budget.',
 'Donate {m} to a cause you care about?':'{m} für einen guten Zweck spenden, der dir wichtig ist?',
 '💝 Donate {m}':'💝 {m} spenden',
 'Not this time':'Diesmal nicht',
@@ -979,7 +999,6 @@ const DE = {
 'Ventures · trades':'Unternehmen · Tausche',
 'It’s a tie: {w}!':'Unentschieden: {w}!',
 '{w} wins!':'{w} gewinnt!',
-'Score = net worth (cash + fun money + savings + ventures − debt) + {m} if you reached your savings goal.':'Punkte = Vermögen (Bargeld + Spaß-Geld + Erspartes + Unternehmen − Schulden) + {m}, wenn du dein Sparziel erreicht hast.',
 'Real-life takeaways: budget every paycheck, save first, keep an emergency fund, avoid high-interest debt, invest in things that earn, and plan your treats.':'Fürs echte Leben: Jedes Gehalt einplanen, zuerst sparen, einen Notgroschen haben, teure Schulden vermeiden, in Dinge investieren, die etwas einbringen, und Gönnungen planen.',
 'The host can start a new game — you’ll stay connected.':'Der Gastgeber kann ein neues Spiel starten – du bleibst verbunden.',
 '🔁 Play again':'🔁 Nochmal spielen',
@@ -1222,7 +1241,54 @@ const DE = {
 'First-game guide':'Tipps fürs erste Spiel',
 '<b>Options:</b> ⚡ Fast mode speeds up moves and closes simple notices by itself. The 🧭 first-game guide points out what to tap the first time; turn it on again on the start screen to replay it.':'<b>Optionen:</b> ⚡ Der Schnellmodus beschleunigt die Züge und schließt einfache Hinweise von selbst. Die 🧭 Tipps fürs erste Spiel zeigen beim ersten Mal, wohin du tippen musst; schalte sie auf dem Startbildschirm wieder ein, um sie nochmal zu sehen.',
 'Options':'Optionen',
-'FOR SALE':'ZU VERKAUFEN'
+'FOR SALE':'ZU VERKAUFEN',
+'Tax on side hustles':'Steuer auf Nebenverdienst',
+'{n} enjoyed: {a} (+{g} wellbeing).':'{n} hat genossen: {a} (+{g} Wohlbefinden).',
+'{n} enjoyed: {a}. Wellbeing +{g} → {v} {f}':'{n} genießt: {a}. Wohlbefinden +{g} → {v} {f}',
+'{m} of it came from cash — over the fun budget.':'{m} davon kamen vom Bargeld – über dem Spaß-Budget.',
+'{n} joined a sports club ({m} per Payday).':'{n} ist einem Sportverein beigetreten ({m} pro Zahltag).',
+'⚽ {n} joined a sports club.':'⚽ {n} ist jetzt im Sportverein.',
+'{n} left the sports club.':'{n} ist aus dem Sportverein ausgetreten.',
+'⚽ {n} left the sports club.':'⚽ {n} ist aus dem Sportverein ausgetreten.',
+'⚽ sports club −{m}, wellbeing +{g}':'⚽ Sportverein −{m}, Wohlbefinden +{g}',
+'(over the fun budget)':'(über dem Spaß-Budget)',
+'⚽ left the sports club — no money for the {m} fee':'⚽ aus dem Sportverein ausgetreten – kein Geld für den Beitrag von {m}',
+'😊 wellbeing {v} {f}':'😊 Wohlbefinden {v} {f}',
+'+{m} paycheck − {t} income tax → {c} cash · {f} fun money · {s} savings':'+{m} Gehalt − {t} Einkommensteuer → {c} Bargeld · {f} Spaß-Geld · {s} Sparen',
+'{n} burned out.':'{n} hatte einen Burnout.',
+'😵 {n} burned out and skips the next turn.':'😵 {n} ist ausgebrannt und setzt eine Runde aus.',
+'Burnout!':'Burnout!',
+'No time off for too long: you’re exhausted and skip your next turn to recover.':'Zu lange keine Pause: Du bist erschöpft und setzt eine Runde aus, um dich zu erholen.',
+'You also spent {m} on comfort food and stress buys.':'Außerdem hast du {m} für Frustessen und Stresskäufe ausgegeben.',
+'😟 {n}: your wellbeing is low ({v}). Plan some fun in 💰 Money before Payday, or you may burn out.':'😟 {n}: Dein Wohlbefinden ist niedrig ({v}). Plan unter 💰 Geld vor dem Zahltag etwas Spaß ein, sonst droht ein Burnout.',
+'🧾 {n} paid {m} tax on side-hustle income.':'🧾 {n} hat {m} Steuer auf Nebenverdienst gezahlt.',
+'🧾 {n} has no side-hustle income to declare.':'🧾 {n} hat keinen Nebenverdienst zu versteuern.',
+'Tax Office':'Finanzamt',
+'The income tax on your paycheck was already taken out at every Payday.':'Die Einkommensteuer auf dein Gehalt wurde schon an jedem Zahltag abgezogen.',
+'Your ventures earned {b} in side-hustle income since your last visit. Tax on it (10%): {m}.':'Deine Unternehmen haben seit deinem letzten Besuch {b} Nebenverdienst eingebracht. Steuer darauf (10 %): {m}.',
+'You have no side-hustle income to declare — nothing to pay!':'Du hast keinen Nebenverdienst zu versteuern – nichts zu zahlen!',
+'Your paycheck: {g} − {t} income tax = {m} take-home pay. Split it before you spend it!':'Dein Gehalt: {g} − {t} Einkommensteuer = {m} netto. Teil es auf, bevor du es ausgibst!',
+'(for your {m} take-home pay)':'(für dein Nettogehalt von {m})',
+'Wellbeing':'Wohlbefinden',
+'Drops by {k} at every Payday. At {b} or less you burn out. Paid from fun money first ({m} left).':'Sinkt an jedem Zahltag um {k}. Bei {b} oder weniger droht ein Burnout. Bezahlt wird zuerst mit Spaß-Geld (noch {m}).',
+'Free':'Gratis',
+'over your fun budget':'über deinem Spaß-Budget',
+'One activity per turn':'Eine Aktivität pro Zug',
+'Once per Payday':'Einmal pro Zahltag',
+'Next turn':'Nächster Zug',
+'After Payday':'Nach dem Zahltag',
+'Do it':'Machen',
+'{m} at every Payday · +{g} 😊 at every Payday':'{m} an jedem Zahltag · +{g} 😊 an jedem Zahltag',
+'Join ({m} now)':'Beitreten ({m} jetzt)',
+'{e} Enjoy! Wellbeing +{g}.':'{e} Viel Spaß! Wohlbefinden +{g}.',
+'⚽ Welcome to the club! +{g} 😊 at every Payday.':'⚽ Willkommen im Verein! +{g} 😊 an jedem Zahltag.',
+'You left the sports club.':'Du bist aus dem Sportverein ausgetreten.',
+'Wellbeing · bonus':'Wohlbefinden · Bonus',
+'Burnouts':'Burnouts',
+'Income tax paid':'Einkommensteuer gezahlt',
+'Score = net worth (cash + fun money + savings + investments + ventures − debt) + {m} if you reached your savings goal + a wellbeing bonus (2 for every point above 50).':'Punkte = Vermögen (Bargeld + Spaß-Geld + Erspartes + Investments + Unternehmen − Schulden) + {m}, wenn du dein Sparziel erreicht hast, + ein Wohlbefinden-Bonus (2 für jeden Punkt über 50).',
+'<b>😊 Wellbeing:</b> your mood drops a little at every Payday. Spend fun money on activities in 💰 Money (a park day with friends is free; concerts, massages, retreats and a sports club cost money). If it falls to 15 or less you burn out and skip a turn. At the end, every point above 50 adds 2 to your score.':'<b>😊 Wohlbefinden:</b> Deine Stimmung sinkt an jedem Zahltag ein wenig. Gib unter 💰 Geld Spaß-Geld für Aktivitäten aus (ein Parktag mit Freunden ist gratis; Konzerte, Massagen, Auszeiten und ein Sportverein kosten Geld). Fällt es auf 15 oder weniger, brennst du aus und setzt eine Runde aus. Am Ende bringt jeder Punkt über 50 zwei Punkte extra.',
+'<b>Taxes (Medium &amp; Hard):</b> income tax is taken out of every paycheck, so you budget your net pay. The 🧾 Tax Office taxes the side-hustle income from your ventures.':'<b>Steuern („Mittel“ &amp; „Schwer“):</b> Die Einkommensteuer wird von jedem Gehalt abgezogen, du planst also dein Nettogehalt ein. Das 🧾 Finanzamt besteuert den Nebenverdienst deiner Unternehmen.'
 };
 
 /* ---------------- state ---------------- */
@@ -1285,7 +1351,7 @@ function tokenWorld(pi, i){ const tp = tilePos(i), y = tileYaw(i), c = Math.cos(
 function T(i){ const t = TILES[i], name = tname(i);
   const sub = { payday:() => L('Collect {m}', {m:money(PAYCHECK)}), quiz:() => L('Answer right: +{m}', {m:money(QUIZ_REWARD)}),
     bill:() => L('Pay {m}', {m:money(infl(t.amount))}), bootcamp:() => L('Just visiting'), life:() => L('Draw a card'), mall:() => L('Want it… or skip it?'),
-    market:() => L('Index {p}', {p:signedPct((mktPrice('idx') - MKT_START)/MKT_START)}), bank:() => L('+10% on savings'), gobootcamp:() => L('Go to Bootcamp'), tax:() => L('Pay 10% of cash') }[t.t];
+    market:() => L('Index {p}', {p:signedPct((mktPrice('idx') - MKT_START)/MKT_START)}), bank:() => L('+10% on savings'), gobootcamp:() => L('Go to Bootcamp'), tax:() => L('Tax on side hustles') }[t.t];
   if (t.t === 'tax' && !D().tax) return {...t, t:'give', name:L('Give Back'), emoji:'💝', sub:L('Donate {m}?', {m:money(GIVE_AMT)})};
   if (t.t === 'bill') return {...t, name, amount:infl(t.amount), sub:sub()};
   return {...t, name, sub: sub ? sub() : ''}; }
@@ -1724,9 +1790,33 @@ function cpuInvest(p, onTile=false){ const pi = pidx(p); if (p.debt > 0 || p.out
   const sv = holdValue(p, 'stk'); if (sv > 0 && mktPrice('stk') > MKT_START*1.6 && Math.random() < .3){ sellInvest(p, 'stk', sv);
     log(() => L('{n} sold TrendTech for {m}.', {n:p.name, m:money(sv)})); toast(() => L('🤖 {n} took profits: sold TrendTech for {m}.', {n:B(p.name), m:money(sv)})); }
 }
+/* 😊 wellbeing */
+const wbFace = v => v >= 75 ? '😄' : v >= 50 ? '🙂' : v >= 30 ? '😐' : v >= 15 ? '😟' : '😵';
+const turnKey = () => S.round*10 + S.turn;
+const wbCost = a => infl(a.cost);
+const clubFee = () => infl(CLUB.fee);
+const wbBonus = p => Math.max(0, Math.round(((p.wb ?? WB_START) - 50)*2));
+function addWb(p, d){ p.wb = clamp(Math.round((p.wb ?? WB_START) + d), 0, 100); }
+/** why an activity can't be done right now ('' = it can) */
+function wbBlock(p, a){ if (p.wbAt === turnKey()) return 'turn'; if (a.free && p.parkAt === p.paydays) return 'payday';
+  if (p.funMoney + p.cash < wbCost(a)) return 'money'; return ''; }
+/** pay for something fun: fun money first, the rest from cash (over the fun budget) */
+function payFun(p, amt){ const fromFun = Math.min(p.funMoney, amt), rest = amt - fromFun; p.funMoney -= fromFun; p.cash -= rest; p.wbSpent += amt; if (rest > 0) p.impulse++; return rest; }
+function doWellbeing(p, id){ const a = WELLBEING.find(x => x.id === id); if (!a || wbBlock(p, a)) return false;
+  const cost = wbCost(a), over = cost ? payFun(p, cost) : 0; p.wbAt = turnKey(); if (a.free) p.parkAt = p.paydays;
+  addWb(p, a.gain); Sound.good(); fx('badge', {pi:pidx(p), e:a.e});
+  if (cost) fx('coins', {from:{pi:pidx(p)}, to:{tile:p.pos}, n:3});
+  log(() => L('{n} enjoyed: {a} (+{g} wellbeing).', {n:p.name, a:tx(a,'name'), g:a.gain}));
+  toast(() => `${a.e} ` + L('{n} enjoyed: {a}. Wellbeing +{g} → {v} {f}', {n:B(p.name), a:`<b>${tx(a,'name')}</b>`, g:a.gain, v:p.wb, f:wbFace(p.wb)}) + (over ? '<br><small>' + L('{m} of it came from cash — over the fun budget.', {m:money(over)}) + '</small>' : ''), 'good');
+  return true; }
+function setClub(p, on){ if (!!on === !!p.club) return false;
+  if (on){ const f = clubFee(); if (p.funMoney + p.cash < f) return false; payFun(p, f); p.clubPaid += f; p.club = true; Sound.good(); fx('badge', {pi:pidx(p), e:CLUB.e});
+    log(() => L('{n} joined a sports club ({m} per Payday).', {n:p.name, m:money(f)})); toast(() => L('⚽ {n} joined a sports club.', {n:B(p.name)}), 'good'); }
+  else { p.club = false; log(() => L('{n} left the sports club.', {n:p.name})); toast(() => L('⚽ {n} left the sports club.', {n:B(p.name)})); }
+  return true; }
 /** fill in fields added in later versions (old saves) */
 function normPlayer(p){
-  const d0 = {invIn:0, invOut:0, divs:0, holdRounds:0, funMoney:0, trades:0, ins:false, insPaid:0, insSaved:0, claims:0, insDecided:false, eduSpent:0, eduDisc:0, skips:0, goodBudgets:0, smart:0, hadDebt:false};
+  const d0 = {wb:WB_START, club:false, clubPaid:0, wbAt:-1, parkAt:-1, paydays:0, burnouts:0, wbSpent:0, wbStreak:0, taxPaid:0, hustleSinceTax:0, invIn:0, invOut:0, divs:0, holdRounds:0, funMoney:0, trades:0, ins:false, insPaid:0, insSaved:0, claims:0, insDecided:false, eduSpent:0, eduDisc:0, skips:0, goodBudgets:0, smart:0, hadDebt:false};
   for (const k in d0) if (p[k] === undefined) p[k] = d0[k];
   if (!Array.isArray(p.courses)) p.courses = []; if (!Array.isArray(p.badges)) p.badges = [];
   if (!p.units || typeof p.units !== 'object') p.units = {idx:0, stk:0}; return p; }
@@ -1759,7 +1849,7 @@ function checkBadges(){
     chk('interest', p.intEarned >= 100); chk('willpower', p.skips >= 3); chk('planned', p.planned > 0); chk('quiz', p.quizRight >= 3);
     chk('smart', p.smart >= 2); chk('owner', mine.length >= 3); chk('set', Object.keys(GROUPS).some(g => ownsSet(pi, g)));
     chk('investor', mine.some(i => S.levels[i] > 0)); chk('deal', p.trades > 0); chk('covered', p.claims > 0); chk('learner', p.courses.length > 0);
-    chk('longterm', p.holdRounds >= 8); chk('diverse', p.savings >= 50 && investValue(p) >= 50 && mine.length > 0);
+    chk('balanced', p.wbStreak >= 4); chk('longterm', p.holdRounds >= 8); chk('diverse', p.savings >= 50 && investValue(p) >= 50 && mine.length > 0);
     chk('giver', p.given > 0); chk('debtfree', p.hadDebt && p.debt === 0); chk('credit', p.credit >= 750); }); }
 /* payday budget: shares in percent; needs (cash) = the rest */
 const budgetOf = p => { const b = p.budget || {save:20, fun:30}; const save = clamp(Math.round(b.save), 0, 100); return {save, fun:clamp(Math.round(b.fun), 0, 100 - save)}; };
@@ -1824,7 +1914,7 @@ function checkDebt(p){
 }
 
 async function payday(p){
-  const d = D(), pi = pidx(p), gross = p.paycheck, after = [], bad = x => `<span class="bad-t">${x}</span>`;   // after: functions (each language renders them)
+  const d = D(), pi = pidx(p), gross = p.paycheck, tax = d.tax ? Math.round(gross*TAX_RATE) : 0, net = gross - tax, after = [], bad = x => `<span class="bad-t">${x}</span>`;   // after: functions (each language renders them)
   // 1. interest on what was already saved
   const interest = Math.round(p.savings*SAVE_RATE); p.savings += interest; p.intEarned += interest;
   // 2. Hard: loan interest and the minimum payment are due BEFORE the paycheck arrives (cash first, then fun money)
@@ -1834,26 +1924,37 @@ async function payday(p){
     const mp = minPayment(p);
     if (p.cash + p.funMoney >= mp){ const c = Math.min(p.cash, mp); p.cash -= c; p.funMoney -= mp - c; p.debt -= mp; bumpCredit(p, 8);
       after.push(() => L('paid {m} minimum ✓ credit +8', {m:money(mp)})); if (p.debt === 0) bumpCredit(p, 10); }
-    else { const lf = infl(LATE_FEE); p.debt += lf; p.missed++; bumpCredit(p, -45); Sound.bad();
+    else { const lf = infl(LATE_FEE); p.debt += lf; p.missed++; bumpCredit(p, -45); addWb(p, -8); Sound.bad();
       after.push(() => bad(L('MISSED the {m} minimum! +{f} late fee, credit −45', {m:money(mp), f:money(lf)}))); }
     if (p.debt > creditLimit(p)*.8){ bumpCredit(p, -10); after.push(() => bad(L('maxed-out credit −10'))); }
   }
   // 3. the player budgets the paycheck (people are asked unless they chose “use automatically”)
   if (!p.cpu && p.askBudget !== false){
-    const r = await ask(p, () => ({panel:'budget', gross}));
+    const r = await ask(p, {panel:'budget', gross:net, pay:gross, tax});
     if (r && typeof r === 'object'){ const save = clamp(Math.floor(+r.save || 0), 0, 100); p.budget = {save, fun:clamp(Math.floor(+r.fun || 0), 0, 100 - save)}; p.askBudget = r.ask !== false; }
   }
-  const b = budgetOf(p), sp = splitPay(gross, b);
+  p.taxPaid += tax; p.paydays++;
+  const b = budgetOf(p), sp = splitPay(net, b);
   p.savings += sp.save; p.funMoney += sp.fun; p.cash += sp.needs; p.autoSaved += sp.save; p.paidFun += sp.fun;
   fx('payday', {pi, save:sp.save});
   if (b.save >= 30) p.goodBudgets++;
   // 4. ventures pay side-hustle income into cash
-  let hust = 0; owned(pi).forEach(i => hust += hustle(i)); p.cash += hust;
+  let hust = 0; owned(pi).forEach(i => hust += hustle(i)); p.cash += hust; if (d.tax) p.hustleSinceTax += hust;
   // 5. insurance premium (from cash; no cash = the policy lapses)
   if (p.ins){ const pr = premium();
     if (p.cash >= pr){ p.cash -= pr; p.insPaid += pr; after.push(() => L('−{m} insurance', {m:money(pr)})); }
     else { p.ins = false; after.push(() => bad(L('insurance cancelled — no cash for the {m} premium', {m:money(pr)}))); log(() => (L('{n} cancelled the insurance.', {n:p.name}))); } }
-  const parts = () => [L('+{m} paycheck → {c} cash · {f} fun money · {s} savings', {m:money(gross), c:money(sp.needs), f:money(sp.fun), s:money(sp.save)}),
+  // 6. wellbeing: everyday life wears you down a little; a sports club keeps you going
+  const wbDrop = WB_DECAY[LVL()] || 12; addWb(p, -wbDrop);
+  if (p.club){ const f = clubFee();
+    if (p.funMoney + p.cash >= f){ const over = payFun(p, f); p.clubPaid += f; addWb(p, CLUB.gain); after.push(() => L('⚽ sports club −{m}, wellbeing +{g}', {m:money(f), g:CLUB.gain}) + (over ? ' ' + L('(over the fun budget)') : '')); }
+    else { p.club = false; after.push(() => bad(L('⚽ left the sports club — no money for the {m} fee', {m:money(f)}))); } }
+  p.wbStreak = p.wb >= 60 ? p.wbStreak + 1 : 0;
+  const wbNow = p.wb; after.push(() => L('😊 wellbeing {v} {f}', {v:wbNow, f:wbFace(wbNow)}));
+  let burnout = false;
+  if (p.wb <= WB_BURNOUT){ burnout = true; p.burnouts++; p.skip = Math.max(p.skip, 1); p.wb = 35; }
+  const parts = () => [tax ? L('+{m} paycheck − {t} income tax → {c} cash · {f} fun money · {s} savings', {m:money(gross), t:money(tax), c:money(sp.needs), f:money(sp.fun), s:money(sp.save)})
+                           : L('+{m} paycheck → {c} cash · {f} fun money · {s} savings', {m:money(gross), c:money(sp.needs), f:money(sp.fun), s:money(sp.save)}),
                  interest ? L('+{m} interest', {m:money(interest)}) : '', hust ? L('+{m} side hustles', {m:money(hust)}) : '', ...after.map(x => x())].filter(Boolean);
   let iouMsg = () => '';
   if (p.iou){ const io = p.iou; if (io.repay){ p.cash += io.amount; iouMsg = () => ' · ' + L('🤝 friend paid back {m}', {m:money(io.amount)}); }
@@ -1861,6 +1962,11 @@ async function payday(p){
   Sound.payday();
   toast(() => (`💵 <b>${L('{n} — Payday!', {n:esc(p.name)})}</b><br>${parts().join(' · ')}${iouMsg()}`), 'gold');
   log(() => (L('{n} Payday: {parts}', {n:p.name, parts:parts().join(', ').replace(/<[^>]+>/g,'')}) + iouMsg()));
+  if (burnout){ fx('badge', {pi, e:'😵'});
+    let splurge = 0; if (d.tax && p.cash > 0){ splurge = Math.min(p.cash, Math.max(15, Math.round(p.cash*.1))); p.cash -= splurge; p.impulse++; p.wbSpent += splurge; }
+    log(() => L('{n} burned out.', {n:p.name}));
+    if (p.cpu) toast(() => L('😵 {n} burned out and skips the next turn.', {n:B(p.name)}), 'warn');
+    else await info(p, () => ({icon:'😵', title:L('Burnout!'), body:`<p>${L('No time off for too long: you’re exhausted and skip your next turn to recover.')}</p>${splurge ? `<p>${L('You also spent {m} on comfort food and stress buys.', {m:`<b>${money(splurge)}</b>`})}</p>` : ''}${lessonBox(pick(LESSON.wellbeing))}`})); }
   checkDebt(p); updateUI(); await sleep(350);
 }
 
@@ -1952,8 +2058,9 @@ function guideTick(){
     ['tile', myTurn && S.phase === 'manage' && Guide.seen('manage'), null],
     ['goal', me.savings > 0 && !!card, card && card.querySelector('.goal')],
     ['market', S.mkt && S.mkt.h.length > 1 && myTurn && (S.phase === 'roll' || S.phase === 'manage'), $('#mktChip')],
-    ['trade', myTurn && S.phase === 'manage' && owned(pi).length >= 2, $('#bVent')]];
-  for (const [id, ok, el] of steps) if (ok && !Guide.seen(id)){ Guide.show(id, el, id === 'goal' ? goalEl : null); return; }
+    ['trade', myTurn && S.phase === 'manage' && owned(pi).length >= 2, $('#bVent')],
+    ['wellbeing', (me.wb ?? WB_START) < 45 && !!card, card && card.querySelector('.wbrow')]];
+  for (const [id, ok, el] of steps) if (ok && !Guide.seen(id)){ Guide.show(id, el, id === 'goal' ? goalEl : id === 'wellbeing' ? () => { const c = $('#players').children[pidx(me)]; return c && c.querySelector('.wbrow'); } : null); return; }
 }
 const lessonBox = s => `<div class="lesson">${s}</div>`;
 
@@ -1973,7 +2080,7 @@ function askRaw(p, opts){
   }
   if (opts.panel === 'money') return openMoneyUI(pidx(p));
   if (opts.panel === 'ventures') return openVenturesUI(pidx(p));
-  if (opts.panel === 'budget') return openBudgetUI(pidx(p), opts.gross);
+  if (opts.panel === 'budget') return openBudgetUI(pidx(p), opts.gross, opts.tax);
   if (opts.panel === 'counter') return openTradeUI(pidx(p), opts.offer);
   if (opts.panel === 'invest') return openInvestUI(pidx(p));
   return modal(opts);
@@ -2027,6 +2134,7 @@ function endTurn(){
   const p = cur(); if (p) checkDebt(p);
   if (p && !p.out && !p.cpu && D().credit && p.debt > 0 && p.cash + p.funMoney < minPayment(p))
     toast(() => (L('⚠️ {n}: your cash is less than your next minimum payment ({m}). Move money into cash before Payday!', {n:B(p.name), m:money(minPayment(p))})), 'warn');
+  if (p && !p.out && !p.cpu && (p.wb ?? WB_START) < 30) toast(() => L('😟 {n}: your wellbeing is low ({v}). Plan some fun in 💰 Money before Payday, or you may burn out.', {n:B(p.name), v:p.wb}), 'warn');
   if (S.players.length > 1 && alive().length <= 1) return gameOver();
   const n = S.players.length; let next = S.turn, guard = 0, newRound = false;
   do { next = (next + 1) % n; if (next === 0){ S.round++; newRound = true; } guard++; } while (S.players[next].out && guard < 10);
@@ -2055,17 +2163,17 @@ async function resolveTile(p){
       return info(p, () => ({icon:'📱', title:L('Phone bill due'), body:`<p>${L('You pay {m}.', {m:`<b>${money(t.amount)}</b>`})}</p>${lessonBox(pick(LESSON.bill))}`}));
     }
     case 'tax': {
-      const amt = Math.max(10, Math.round(p.cash*0.10));
-      charge(p, amt, () => (t.name));
-      if (p.cpu) toast(() => (L('🧾 {n} paid {m} income tax.', {n:B(p.name), m:money(amt)})));
-      return info(p, () => ({icon:'🧾', title:L('Income tax'), body:`<p>${L('10% of your cash: you pay {m}.', {m:`<b>${money(amt)}</b>`})}</p><p>${L('Savings and fun money weren’t taxed — one more reason to budget.')}</p>${lessonBox(pick(LESSON.tax))}`}));
+      const base = p.hustleSinceTax || 0, amt = Math.round(base*TAX_RATE); p.hustleSinceTax = 0;
+      if (amt > 0){ charge(p, amt, () => tname(p.pos)); p.taxPaid += amt; }
+      if (p.cpu){ toast(() => amt ? L('🧾 {n} paid {m} tax on side-hustle income.', {n:B(p.name), m:money(amt)}) : L('🧾 {n} has no side-hustle income to declare.', {n:B(p.name)})); return; }
+      return info(p, () => ({icon:'🧾', title:L('Tax Office'), body:`<p>${L('The income tax on your paycheck was already taken out at every Payday.')}</p><p>${amt ? L('Your ventures earned {b} in side-hustle income since your last visit. Tax on it (10%): {m}.', {b:`<b>${money(base)}</b>`, m:`<b>${money(amt)}</b>`}) : L('You have no side-hustle income to declare — nothing to pay!')}</p>${lessonBox(pick(LESSON.tax))}`}));
     }
     case 'give': {
       let give;
       if (p.cpu) give = p.cash >= 60 && Math.random() < .5;
       else give = (await ask(p, () => ({icon:'💝', title:L('Give Back'), body:`<p>${L('Donate {m} to a cause you care about?', {m:`<b>${money(GIVE_AMT)}</b>`})}</p>${lessonBox(pick(LESSON.give))}`,
                 buttons:[{label:L('💝 Donate {m}', {m:money(GIVE_AMT)}), value:'yes', kind:'primary', disabled:p.cash < GIVE_AMT}, {label:L('Not this time'), value:'no'}], dflt:'no'}))) === 'yes';
-      if (give && p.cash >= GIVE_AMT){ p.cash -= GIVE_AMT; p.given += GIVE_AMT; Sound.good(); toast(() => (L('💝 {n} donated {m} to a good cause.', {n:B(p.name), m:money(GIVE_AMT)})), 'good'); log(() => (L('{n} donated {m}.', {n:p.name, m:money(GIVE_AMT)}))); updateUI(); }
+      if (give && p.cash >= GIVE_AMT){ p.cash -= GIVE_AMT; p.given += GIVE_AMT; addWb(p, 5); Sound.good(); toast(() => (L('💝 {n} donated {m} to a good cause.', {n:B(p.name), m:money(GIVE_AMT)})), 'good'); log(() => (L('{n} donated {m}.', {n:p.name, m:money(GIVE_AMT)}))); updateUI(); }
       else toast(() => (L('💝 {n} skipped donating this time.', {n:B(p.name)})));
       return;
     }
@@ -2073,6 +2181,7 @@ async function resolveTile(p){
     case 'market': return doMarket(p);
     case 'payday': return;
     case 'gobootcamp': {
+      addWb(p, -10);
       toast(() => (L('🚨 {n} overspent! Off to Budget Bootcamp.', {n:B(p.name)})), 'warn'); Sound.fail();
       await info(p, () => ({icon:'🚨', title:L('Overspent!'), body:`<p>${L('Your spending got out of hand. Go straight to <b>Budget Bootcamp</b> — no paycheck for passing Payday — and sit out your next turn.')}</p>${lessonBox(pick(LESSON.gobootcamp))}`}));
       await jumpTo(pidx(p), 6); p.skip = 1; log(() => (L('{n} was sent to Budget Bootcamp.', {n:p.name}))); updateUI(); return;
@@ -2206,7 +2315,7 @@ async function doMall(p){
     buyIt = r === 'buy';
   }
   if (buyIt){
-    p.treats++; p.wants += price; p.funMoney -= fromFun; if (fromFun > 0) fx('coins', {from:{pi:pidx(p)}, to:{tile:p.pos}, n:3});
+    p.treats++; p.wants += price; p.funMoney -= fromFun; addWb(p, rest === 0 ? 5 : 2); if (fromFun > 0) fx('coins', {from:{pi:pidx(p)}, to:{tile:p.pos}, n:3});
     if (rest > 0){ p.impulse++; charge(p, rest, () => (L('bought {i}', {i:nm()}))); toast(() => (L('{e} {n} bought {i} — {r} over the fun budget.', {e:it.e, n:B(p.name), i:nm(), r:money(rest)})), 'warn'); }
     else { p.planned++; Sound.buy(); toast(() => (L('{e} {n} treated themselves to {i}, paid with fun money ✅', {e:it.e, n:B(p.name), i:nm()})), 'good'); log(() => (L('{n} bought {i} with fun money.', {n:p.name, i:nm()}))); }
     if (!p.cpu && p.impulse >= 3) toast(() => (L('😅 That’s a lot of over-budget treats. Planned fun is great — these add up!')), 'warn');
@@ -2228,7 +2337,10 @@ async function doBank(p){
 function cpuManage(p){ const pi = pidx(p);
   if (p.debt > 0){ const r = Math.min(p.debt, Math.max(0, p.cash - 80)); if (r > 0){ p.cash -= r; p.debt -= r; if (p.debt === 0) bumpCredit(p, 10); log(() => (L('{n} repaid {m} of debt.', {n:p.name, m:money(r)}))); toast(() => (L('🤖 {n} repaid {m} of debt.', {n:B(p.name), m:money(r)}))); } }
   normPlayer(p);
-  if (!p.insDecided){ p.insDecided = true; if (Math.random() < .5 && p.cash >= premium() + 60) setInsurance(p, true); }
+  if (!p.insDecided){ p.insDecided = true; if (Math.random() < .5 && p.cash >= premium() + 60) setInsurance(p, true);
+    if (Math.random() < .4 && p.funMoney + p.cash >= clubFee() + 80) setClub(p, true); }
+  if (p.wb < 55){ const opts = WELLBEING.filter(a => !wbBlock(p, a) && (a.free || wbCost(a) <= p.funMoney || (p.wb < 30 && wbCost(a) <= p.cash - 60)));
+    const pickA = opts.sort((a, b) => b.gain - a.gain)[0]; if (pickA && (pickA.id !== 'retreat' || p.wb < 35)) doWellbeing(p, pickA.id); }
   for (const c of COURSES){ const cost = courseCost(p, c);
     if (!courseState(p, c) && p.debt === 0 && S.round <= S.maxRounds*.45 && p.cash + p.savings - cost >= 120 && Math.random() < .5){
       if (p.cash < cost){ const w = Math.min(p.savings, cost - p.cash); p.savings -= w; p.cash += w; } takeCourse(p, c.id); } }
@@ -2656,23 +2768,26 @@ function accessory(name){ const k = new Kit();
   if (name === 'shield'){ k.as('metal', () => k.geo(G3.shield, '#3a86ff', 0, 0, 0)); k.as('glow', () => k.box('#ffffff', .03, .12, .036, 0, -.06, 0)); }
   if (name === 'ball'){ k.as('metal', () => { k.sph('#2b2d33', 1, 0, 0, 0); }); }
   if (name === 'halo'){ k.as('glow', () => k.torus('#ffd23f', .23, .012, 0, 0, 0, Math.PI/2, 0, 0)); }
+  if (name === 'cloud'){ [[0, 0, 0, .09], [.08, -.01, .02, .07], [-.08, -.01, -.01, .07], [.03, .04, -.03, .065]].forEach(([x, y, z, r]) => k.sph('#6c7689', r, x, y, z, 1.2, .9, 1));
+    k.as('glow', () => [-.06, 0, .06].forEach((x, n) => k.tube('#8ec5ff', .006, .07, x, -.1 - n*.02, .01, 0, 0, .3))); }
   return k.build(); }
 function syncTokenGear(){
   const living = S.players.filter(p => !p.out), nws = living.map(p => netWorth(p)), best = Math.max(...nws);
   const leaderOk = living.length > 1 && S.round >= 2 && nws.filter(v => v === best).length === 1;
   S.players.forEach((p, pi) => { const tok = TOK[pi]; if (!tok) return; const o = tok.object3D;
     const gear = o.userData.gear || (o.userData.gear = {}), top = TOKEN_TOP[p.shape] || .42;
-    const want = { cap:(p.courses || []).length > 0, shield:!!p.ins, ball:p.debt > 0, crown:leaderOk && !p.out && netWorth(p) === best, halo:p.goal && p.savings >= p.goal.amount };
+    const want = { cap:(p.courses || []).length > 0, shield:!!p.ins, ball:p.debt > 0, crown:leaderOk && !p.out && netWorth(p) === best, halo:p.goal && p.savings >= p.goal.amount, cloud:!p.out && (p.wb ?? 60) < 25 };
     for (const name in want){
       if (want[name] && !gear[name]){ const a = accessory(name); gear[name] = a; o.add(a); a.userData.base = 1;
         if (name === 'cap') a.position.set(0, top - .02, 0); if (name === 'crown') a.position.set(0, top + .14, 0); if (name === 'shield') a.position.set(.22, .32, 0);
-        if (name === 'halo') a.position.set(0, .02, 0); if (name === 'ball') a.position.set(-.26, .06, .08);
+        if (name === 'halo') a.position.set(0, .02, 0); if (name === 'cloud') a.position.set(0, top + (want.crown ? .42 : .3), 0); if (name === 'ball') a.position.set(-.26, .06, .08);
         if (W3.ready){ a.userData.popping = true; a.scale.setScalar(.01); animate(500, t => a.scale.setScalar(Math.max(.01, easeOutBack(t))*a.userData.base), () => { a.userData.popping = false; }); sparkle(worldOf(a), name === 'ball' ? '#666' : '#ffd23f', 8); } }
       else if (!want[name] && gear[name]){ const a = gear[name]; delete gear[name]; a.userData.popping = true; animate(350, t => a.scale.setScalar(Math.max(.01, 1 - t)*a.userData.base), () => { o.remove(a); disposeTree(a); }); } }
     if (gear.ball){ const lim = D().credit ? Math.max(100, creditLimit(p)) : 400, r = clamp(.045 + p.debt/lim*.11, .045, .16); gear.ball.userData.base = r; if (!gear.ball.userData.popping) gear.ball.scale.setScalar(r); gear.ball.position.y = r; } }); }
 function tickTokens(s){ S.players.forEach((p, pi) => { const tok = TOK[pi]; if (!tok || !tok.object3D.userData.gear) return; const gear = tok.object3D.userData.gear;
   if (gear.crown) gear.crown.rotation.y = s*1.4; if (gear.shield){ gear.shield.rotation.y = s*1.1; gear.shield.position.y = .32 + Math.sin(s*2 + pi)*.03; }
-  if (gear.halo) gear.halo.rotation.y = s; });
+  if (gear.halo) gear.halo.rotation.y = s;
+  if (gear.cloud){ gear.cloud.position.x = Math.sin(s*1.3 + pi)*.05; gear.cloud.rotation.y = Math.sin(s*.7)*.4; } });
   // the current player's token breathes a little
   const c = cur(), pi = c ? pidx(c) : -1, tok = TOK[pi];
   TOK.forEach((t, k) => { if (!t || t.object3D.userData.squash) return; const sc = k === pi && S.phase !== 'setup' && !S.over ? 1 + Math.sin(s*4)*.035 : 1; t.object3D.scale.set(1, sc, 1); });
@@ -2921,12 +3036,12 @@ function bindBudget(root, st, gross, onCommit){
     r.oninput = e => { const v = +e.target.value; if (r.dataset.b === 'save'){ st.save = v; if (st.save + st.fun > 100) st.fun = 100 - st.save; } else { st.fun = v; if (st.save + st.fun > 100) st.save = 100 - st.fun; } sync(); };
     r.onchange = () => { if (onCommit) onCommit(); }; });
 }
-function openBudgetUI(pi, gross){
+function openBudgetUI(pi, gross, tax=0){
   const p = S.players[pi]; const st = {...budgetOf(p)}; let askAgain = p.askBudget !== false;
   gross = +gross || p.paycheck;
   const render = sheet => {
     const body = sheet.querySelector('.sheet-body');
-    body.innerHTML = `<p>${L('Your paycheck: {m}. Split it before you spend it!', {m:`<b>${money(gross)}</b>`})}</p>
+    body.innerHTML = `<p>${tax > 0 ? L('Your paycheck: {g} − {t} income tax = {m} take-home pay. Split it before you spend it!', {g:money(gross + tax), t:money(tax), m:`<b>${money(gross)}</b>`}) : L('Your paycheck: {m}. Split it before you spend it!', {m:`<b>${money(gross)}</b>`})}</p>
       ${budgetBlock(gross, st)}
       <label class="chk"><input type="checkbox" id="bAsk" ${askAgain?'checked':''}> ${L('Ask me every Payday (otherwise this split is used automatically — you can change it any time in 💰 Money)')}</label>
       ${lessonBox(pick(LESSON.budget))}`;
@@ -2957,6 +3072,8 @@ function applyAct(pi, a){
     case 'up': upgrade(p, +a.i); break;
     case 'ins': setInsurance(p, !!a.on); break;
     case 'course': takeCourse(p, String(a.id)); break;
+    case 'wb': doWellbeing(p, String(a.id)); break;
+    case 'club': setClub(p, !!a.on); break;
     case 'inv': { const id = a.id === 'stk' ? 'stk' : 'idx', asset = MARKET.find(x => x.id === id);
       if (a.side === 'sell'){ const x = sellInvest(p, id, v); if (x > 0){ Sound.coin(); fx('coins', {from:{tile:TILES.findIndex(t => t.t === 'market')}, to:{pi}, n:3}); log(() => L('{n} sold {m} of {a}.', {n:p.name, m:money(x), a:tx(asset,'name')})); } }
       else { const x = buyInvest(p, id, v); if (x > 0){ Sound.buy(); fx('coins', {from:{pi}, to:{tile:TILES.findIndex(t => t.t === 'market')}, n:3}); log(() => L('{n} invested {m} in {a}.', {n:p.name, m:money(x), a:tx(asset,'name')})); } }
@@ -2993,8 +3110,8 @@ function openMoneyUI(pi, view='money'){
         <span>📊 ${L('Credit score')}</span><b>${p.credit} · ${tier.label}</b><span>${L('Can still borrow')}</span><b>${L('{m} of {t}', {m:money(room), t:money(tier.limit)})}</b>
         ${p.debt ? `<span>${L('Next minimum payment')}</span><b>${money(minPayment(p))}</b>` : ''}` : ''}
         <span>${p.goal.emoji} ${L('Goal: {g}', {g:goalName(p.goal)})}</span><b>${Math.min(100, Math.round(p.savings/p.goal.amount*100))}%</b></div>
-      <div style="font-weight:800;margin-top:12px">${L('Payday budget')} <small class="muted">${L('(for your {m} paycheck)', {m:money(p.paycheck)})}</small></div>
-      <div id="mBudget">${budgetBlock(p.paycheck, st)}</div>
+      <div style="font-weight:800;margin-top:12px">${L('Payday budget')} <small class="muted">${d.tax ? L('(for your {m} take-home pay)', {m:money(netPay(p))}) : L('(for your {m} paycheck)', {m:money(p.paycheck)})}</small></div>
+      <div id="mBudget">${budgetBlock(netPay(p), st)}</div>
       <label class="chk"><input type="checkbox" id="mAsk" ${p.askBudget !== false ? 'checked' : ''}> ${L('Ask me at every Payday')}</label>
       <div class="rowb" style="margin-top:12px"><button class="btn gold" id="mInv">📈 ${L('Investments')} · ${money(investValue(p))}</button></div>
       <div style="font-weight:800;margin-top:12px">${L('Move money')}</div>
@@ -3007,6 +3124,14 @@ function openMoneyUI(pi, view='money'){
         <button class="btn" id="mBor" ${room<=0?'disabled':''}>${L('💳 Borrow')}</button>` : ''}
       </div>
       <div style="min-height:20px;margin-top:8px;font-size:13px" class="muted">${note}</div>
+      <div class="msect">😊 ${L('Wellbeing')} <span class="wbnum">${p.wb} ${wbFace(p.wb)}</span></div>
+      <div class="wbbar big"><i style="width:${p.wb}%;background:${wbColor(p.wb)}"></i></div>
+      <div class="sm muted">${L('Drops by {k} at every Payday. At {b} or less you burn out. Paid from fun money first ({m} left).', {k:WB_DECAY[LVL()], b:WB_BURNOUT, m:money(p.funMoney)})}</div>
+      ${WELLBEING.map(a => { const why = wbBlock(p, a), cost = wbCost(a);
+        return `<div class="vrow"><div class="em">${a.e}</div><div class="grow"><div class="nm">${tx(a,'name')}</div><div class="sm">${cost ? money(cost) : L('Free')} · +${a.gain} 😊${cost > p.funMoney && cost <= p.funMoney + p.cash ? ' · ' + L('over your fun budget') : ''}</div></div>
+          <div class="acts"><button class="btn ${cost > p.funMoney && cost ? '' : 'primary'} sm" data-wb="${a.id}" ${why ? 'disabled' : ''} title="${why === 'turn' ? esc(L('One activity per turn')) : why === 'payday' ? esc(L('Once per Payday')) : ''}">${why === 'turn' ? L('Next turn') : why === 'payday' ? L('After Payday') : L('Do it')}</button></div></div>`; }).join('')}
+      <div class="vrow"><div class="em">${CLUB.e}</div><div class="grow"><div class="nm">${tx(CLUB,'name')} ${p.club ? '✓' : ''}</div><div class="sm">${L('{m} at every Payday · +{g} 😊 at every Payday', {m:money(clubFee()), g:CLUB.gain})}</div></div>
+        <div class="acts">${p.club ? `<button class="btn ghost sm" id="mClubOff">${L('Leave')}</button>` : `<button class="btn primary sm" id="mClubOn" ${p.funMoney + p.cash < clubFee() ? 'disabled' : ''}>${L('Join ({m} now)', {m:money(clubFee())})}</button>`}</div></div>
       <div class="msect">🛡️ ${L('Insurance')}</div>
       <div class="vrow"><div class="grow"><div class="nm">${p.ins ? L('Insured ✓') : L('Not insured')}</div>
         <div class="sm">${L('{m} per Payday · you pay the first {d} of each repair or accident (deductible)', {m:money(premium()), d:money(deductible())})}</div>
@@ -3022,11 +3147,15 @@ function openMoneyUI(pi, view='money'){
       <div class="sm muted" style="margin-top:4px">${L('About {k} Paydays left in this game.', {k:paydaysLeft()})}${p.eduDisc ? ' · ' + L('🎟️ {m} off your next course', {m:money(p.eduDisc)}) : ''}</div>
       ${lessonBox(d.credit ? (p.debt > 0 ? L('Debt grows {r} every Payday — paying it off is like earning a guaranteed {r}. Only borrow when what you buy will earn more than the interest.', {r:pct(tier.rate)}) : L('Borrowing builds credit only if you repay on time. Better credit = lower interest and a higher limit.')) : L('Savings are for goals and emergencies. Saving first, then spending what’s left, is how budgets win.'))}`;
     const commit = () => { note = L('Budget saved: {s}% savings, {f}% fun money.', {s:st.save, f:st.fun}); act(pi, {k:'budget', save:st.save, fun:st.fun}); };
-    bindBudget(body.querySelector('#mBudget'), st, p.paycheck, commit);
+    bindBudget(body.querySelector('#mBudget'), st, netPay(p), commit);
     body.querySelector('#mAsk').onchange = e => act(pi, {k:'budget', save:st.save, fun:st.fun, ask:e.target.checked});
     body.querySelectorAll('.amts button').forEach(b => b.onclick = () => { amt = b.dataset.a === 'All' ? 'All' : +b.dataset.a; render(sheet); });
     body.querySelector('#mDep').onclick = () => { note = L('Deposited {m}. 🌱', {m:money(Math.min(p.cash, A()))}); act(pi, {k:'dep', v:A()}); };
     body.querySelector('#mWd').onclick = () => { note = L('Withdrew {m}. Use it wisely!', {m:money(Math.min(p.savings, A()))}); act(pi, {k:'wd', v:A()}); };
+    body.querySelectorAll('[data-wb]').forEach(b => b.onclick = () => { const a = WELLBEING.find(x => x.id === b.dataset.wb); note = L('{e} Enjoy! Wellbeing +{g}.', {e:a.e, g:a.gain}); act(pi, {k:'wb', id:a.id}); });
+    const co = body.querySelector('#mClubOn'), cx = body.querySelector('#mClubOff');
+    if (co) co.onclick = () => { note = L('⚽ Welcome to the club! +{g} 😊 at every Payday.', {g:CLUB.gain}); act(pi, {k:'club', on:true}); };
+    if (cx) cx.onclick = () => { note = L('You left the sports club.'); act(pi, {k:'club', on:false}); };
     const io = body.querySelector('#mInsOn'), ix = body.querySelector('#mInsOff');
     if (io) io.onclick = () => { note = L('🛡️ Insured! Covered Life Happens costs now cost you at most {d}.', {d:money(deductible())}); act(pi, {k:'ins', on:true}); };
     if (ix) ix.onclick = () => { note = L('Insurance cancelled.'); act(pi, {k:'ins', on:false}); };
@@ -3113,7 +3242,8 @@ function updateUI(){
       <div class="pstats"><span>${L('Cash')}</span><b>${money(p.cash)}</b><span>${L('Fun money')}</span><b>${money(p.funMoney)}</b><span>${L('Savings')}</span><b>${money(p.savings)}</b>
         ${investValue(p) ? `<span>${L('Invested')}</span><b>${money(investValue(p))}</b>` : ''}
         ${d.credit ? `<span>${L('Debt')}</span><b class="${p.debt?'debt':''}">${money(p.debt)}</b><span>${L('Credit')}</span><b>${p.credit}</b>` : ''}<span>${L('Net worth')}</span><b>${money(netWorth(p))}</b></div>
-      <div class="goal">${p.goal.emoji} ${goalName(p.goal)} · ${Math.round(pc)}%<span class="pico">${p.ins ? '🛡️' : ''}${(p.courses || []).length ? '🎓' : ''}${(p.badges || []).length ? '🏅' + p.badges.length : ''}</span><div class="gbar"><i style="width:${pc}%"></i></div></div></div>`; }).join('');
+      <div class="wbrow ${(p.wb ?? WB_START) < 30 ? 'low' : ''}" title="${esc(L('Wellbeing'))}"><span>${wbFace(p.wb ?? WB_START)} ${L('Wellbeing')}</span><b>${p.wb ?? WB_START}</b><div class="wbbar"><i style="width:${p.wb ?? WB_START}%;background:${wbColor(p.wb ?? WB_START)}"></i></div></div>
+      <div class="goal">${p.goal.emoji} ${goalName(p.goal)} · ${Math.round(pc)}%<span class="pico">${p.club ? '⚽' : ''}${p.ins ? '🛡️' : ''}${(p.courses || []).length ? '🎓' : ''}${(p.badges || []).length ? '🏅' + p.badges.length : ''}</span><div class="gbar"><i style="width:${pc}%"></i></div></div></div>`; }).join('');
   const p = cur(); if (!p) return;
   const st = $('#status'); st.querySelector('.dot').style.background = p.color;
   const me = canControl(p);
@@ -3138,8 +3268,8 @@ function loadSave(){ try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) |
 function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} }
 
 /* ---------------- game over ---------------- */
-function grade(p){ const nw = netWorth(p); const met = p.savings >= p.goal.amount;
-  return { nw, goalMet: met, score: nw + (met ? GOAL_BONUS : 0) - (p.out ? 100000 : 0) }; }
+function grade(p){ const nw = netWorth(p); const met = p.savings >= p.goal.amount, wbB = wbBonus(p);
+  return { nw, goalMet: met, wbB, score: nw + (met ? GOAL_BONUS : 0) + wbB - (p.out ? 100000 : 0) }; }
 function gameOver(){
   S.phase = 'over'; snapHist(Math.min(S.round, S.maxRounds));
   const ranked = S.players.map(p => ({p, g:grade(p)})).filter(x => !x.p.out).sort((a,b) => b.g.score - a.g.score);
@@ -3171,11 +3301,14 @@ async function showReport(isHost){
       <div class="row"><span>${L('Ventures · trades')}</span><b>${owned(pidx(p)).length} · ${p.trades}</b></div>
       ${p.insPaid ? `<div class="row"><span>🛡️ ${L('Insurance: paid / covered')}</span><b>${money(p.insPaid)} / ${money(p.insSaved || 0)}</b></div>` : ''}
       ${p.invIn ? `<div class="row"><span>📈 ${L('Investments · gain')}</span><b>${money(investValue(p))} · <span class="${investValue(p) + p.invOut - p.invIn + (p.divs || 0) < 0 ? 'bad-t' : 'good-t'}">${investValue(p) + p.invOut - p.invIn + (p.divs || 0) < 0 ? '−' : '+'}${money(Math.abs(investValue(p) + p.invOut - p.invIn + (p.divs || 0)))}</span></b></div>` : ''}
+      <div class="row"><span>😊 ${L('Wellbeing · bonus')}</span><b>${p.wb ?? WB_START} ${wbFace(p.wb ?? WB_START)} · +${money(g.wbB)}</b></div>
+      ${p.burnouts ? `<div class="row"><span>😵 ${L('Burnouts')}</span><b class="bad-t">${p.burnouts}</b></div>` : ''}
+      ${p.taxPaid ? `<div class="row"><span>🧾 ${L('Income tax paid')}</span><b>${money(p.taxPaid)}</b></div>` : ''}
       ${(p.courses || []).length ? `<div class="row"><span>🎓 ${L('Courses · paycheck')}</span><b>${p.courses.length} · ${money(p.paycheck)}</b></div>` : ''}
       <div class="row"><span>🏅 ${L('Badges')}</span><b class="bdgs">${(p.badges || []).map(id => { const b = BADGES.find(x => x.id === id); return b ? `<span title="${esc(tx(b,'name'))}">${b.e}</span>` : ''; }).join('') || '–'}</b></div></div>`; }).join('');
   const top = ranked[0].g.score, winners = ranked.filter(x => !x.p.out && x.g.score === top).map(x => esc(x.p.name));
   const r = await modal({icon:'🏆', title: winners.length > 1 ? L('It’s a tie: {w}!', {w:winners.join(' & ')}) : L('{w} wins!', {w:winners[0] || esc(ranked[0].p.name)}), wide:true,
-    body:`<p>${d.emoji} ${tx(d,'name')} · ${L('Score = net worth (cash + fun money + savings + ventures − debt) + {m} if you reached your savings goal.', {m:money(GOAL_BONUS)})}</p>
+    body:`<p>${d.emoji} ${tx(d,'name')} · ${L('Score = net worth (cash + fun money + savings + investments + ventures − debt) + {m} if you reached your savings goal + a wellbeing bonus (2 for every point above 50).', {m:money(GOAL_BONUS)})}</p>
       ${(S.hist || []).length > 1 ? `<div class="nwwrap"><div class="nwhead">📈 ${L('Net worth, round by round')}</div><div class="nwleg">${S.players.map(p => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div><div class="nwchart" id="nwChart"></div></div>` : ''}
       <div class="rep">${cards}</div>
       ${lessonBox(L('Real-life takeaways: budget every paycheck, save first, keep an emergency fund, avoid high-interest debt, invest in things that earn, and plan your treats.'))}
@@ -3258,6 +3391,9 @@ function renderInvest(body, pi, amt, setAmt, back){
   body.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => act(pi, {k:'inv', id:b.dataset.buy, side:'buy', v:A()}));
   body.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => act(pi, {k:'inv', id:b.dataset.sell, side:'sell', v:A()}));
 }
+
+const wbColor = v => v >= 60 ? '#2ec4b6' : v >= 30 ? '#ffb703' : '#ef476f';
+const netPay = p => p.paycheck - (D().tax ? Math.round(p.paycheck*TAX_RATE) : 0);
 
 /* =====================================================================
    MULTIPLAYER — WebRTC data channels, no server.
@@ -3390,7 +3526,7 @@ async function guestHandle(m){
 async function answerPrompt(m){ const o = m.opts || {}; let v;
   if (o.panel === 'money') v = await openMoneyUI(NET.mySeat);
   else if (o.panel === 'ventures') v = await openVenturesUI(NET.mySeat);
-  else if (o.panel === 'budget') v = await openBudgetUI(NET.mySeat, +o.gross || 0);
+  else if (o.panel === 'budget') v = await openBudgetUI(NET.mySeat, +o.gross || 0, +o.tax || 0);
   else if (o.panel === 'counter') v = await openTradeUI(NET.mySeat, cleanOffer({...(o.offer || {}), from:NET.mySeat}));
   else if (o.panel === 'invest') v = await openInvestUI(NET.mySeat);
   else v = await modal({icon:clean(o.icon), title:clean(o.title), body:clean(o.body), stack:!!o.stack, wide:!!o.wide,
@@ -3410,7 +3546,8 @@ function sanitizeState(s){
   s.mkt = s.mkt && typeof s.mkt === 'object' ? {p:mp(s.mkt.p), h:(Array.isArray(s.mkt.h) ? s.mkt.h.slice(-80) : []).map(mp), last:{idx:num(s.mkt.last && s.mkt.last.idx), stk:num(s.mkt.last && s.mkt.last.stk)}} : newMarket();
   s.hist = (Array.isArray(s.hist) ? s.hist.slice(-80) : []).filter(h => h && Number.isFinite(+h.r) && Array.isArray(h.v))
     .map(h => ({r:+h.r, v:Array.from({length:n}, (_,k) => Number.isFinite(+h.v[k]) && h.v[k] !== null ? +h.v[k] : null)}));
-  s.players.forEach((p,k) => { ['cash','savings','debt','credit','pos','paycheck','skip','funMoney','treats','impulse','planned','wants','skipped','quizRight','quizTotal','intEarned','intPaid','borrowed','autoSaved','paidFun','missed','safety','given','trades','insPaid','insSaved','claims','eduSpent','eduDisc','skips','goodBudgets','smart','invIn','invOut','divs','holdRounds'].forEach(f => p[f] = num(p[f]));
+  s.players.forEach((p,k) => { ['cash','savings','debt','credit','pos','paycheck','skip','funMoney','treats','impulse','planned','wants','skipped','quizRight','quizTotal','intEarned','intPaid','borrowed','autoSaved','paidFun','missed','safety','given','trades','insPaid','insSaved','claims','eduSpent','eduDisc','skips','goodBudgets','smart','invIn','invOut','divs','holdRounds','clubPaid','paydays','burnouts','wbSpent','wbStreak','taxPaid','hustleSinceTax'].forEach(f => p[f] = num(p[f]));
+    p.wb = clamp(num(p.wb, WB_START), 0, 100); p.club = !!p.club; p.wbAt = num(p.wbAt, -1); p.parkAt = num(p.parkAt, -1);
     p.units = {idx:Math.max(0, num(p.units && p.units.idx)), stk:Math.max(0, num(p.units && p.units.stk))};
     p.ins = !!p.ins; p.hadDebt = !!p.hadDebt; p.insDecided = !!p.insDecided;
     p.courses = [...new Set(Array.isArray(p.courses) ? p.courses.map(String) : [])].filter(id => COURSES.some(c => c.id === id));
@@ -3661,7 +3798,8 @@ async function startGame(){
       skip:0, goal:{...GOALS[r.goal], amount:goalAmt(GOALS[r.goal])}, treats:0, impulse:0, planned:0, wants:0, skipped:0, quizRight:0, quizTotal:0,
       paycheck:PAYCHECK, out:false, intEarned:0, intPaid:0, borrowed:0, autoSaved:0, paidFun:0, missed:0, safety:0, given:0, trades:0, iou:null, toBootcamp:false,
       ins:false, insPaid:0, insSaved:0, claims:0, insDecided:false, courses:[], eduSpent:0, eduDisc:0, skips:0, goodBudgets:0, smart:0, hadDebt:false, badges:[],
-      units:{idx:0, stk:0}, invIn:0, invOut:0, divs:0, holdRounds:0 }; });
+      units:{idx:0, stk:0}, invIn:0, invOut:0, divs:0, holdRounds:0,
+      wb:WB_START, club:false, clubPaid:0, wbAt:-1, parkAt:-1, paydays:0, burnouts:0, wbSpent:0, wbStreak:0, taxPaid:0, hustleSinceTax:0 }; });
   Object.assign(S, { turn:0, round:1, maxRounds:setupRounds, priceLevel:1, gameId:1 + rnd(1e9), lang:LANG, cur:CUR, owners:Array(24).fill(-1), levels:Array(24).fill(0),
     lifeDeck:[], quizDeck:[], log:[], over:false, phase:'busy', tradeCool:{}, hist:[], mkt:newMarket(), fast:Prefs.fast });
   snapHist(0);
@@ -3689,6 +3827,8 @@ function showHelp(){ const d = DIFFS[S.phase === 'setup' ? setupDiff : S.diff] |
   <p>${L('<b>Each turn:</b> roll two dice and move. Pass <b>💵 Payday</b> to get your {m} paycheck and <b>budget it</b>: needs &amp; bills go to your cash, wants to your fun money, and the rest to savings (try 50/30/20). Savings earn <b>5%</b> interest and ventures pay side-hustle income.', {m:money(PAYCHECK)})}</p>
   <p>${L('<b>Ventures</b> (colored tiles): buy them when you land on them. Other players pay you a customer fee when they land there. Own a full set of 3 to double fees — use <b>🤝 Trade</b> in 🏪 Ventures to swap ventures and cash with other players.')}</p>
   <p>${L('<b>Special tiles:</b> 🧠 Money Quiz · 🎲 Life Happens · 🛍️ Impulse Mall (treats from fun money are planned; anything beyond is an impulse buy) · 🏦 Savings Bank (+10%) · 📱 Phone Bill · 🧾 Tax (💝 Give Back on Easy) · 🚨 Overspent → Budget Bootcamp.')}</p>
+  <p>${L('<b>😊 Wellbeing:</b> your mood drops a little at every Payday. Spend fun money on activities in 💰 Money (a park day with friends is free; concerts, massages, retreats and a sports club cost money). If it falls to 15 or less you burn out and skip a turn. At the end, every point above 50 adds 2 to your score.')}</p>
+  <p>${L('<b>Taxes (Medium &amp; Hard):</b> income tax is taken out of every paycheck, so you budget your net pay. The 🧾 Tax Office taxes the side-hustle income from your ventures.')}</p>
   <p>${L('<b>📈 Stock Market:</b> invest in an index fund (and on Medium and Hard a single stock) under 💰 Money. Prices move every round; landing on the Market tile pays a dividend on your index fund.')}</p>
   <p>${L('<b>Protect &amp; grow:</b> in 💰 Money you can buy 🛡️ insurance (a small premium at every Payday, and big repair bills from Life Happens cost you only the deductible) and take 🎓 courses that raise your paycheck. Smart money moves earn 🏅 badges.')}</p>
   <p><b>${L('Difficulty — {e} {n}:', {e:d.emoji, n:tx(d,'name')})}</b></p><ul class="dfeat">${(LANG === 'de' ? d.de.feats : d.feats).map(f => `<li>${f}</li>`).join('')}</ul>

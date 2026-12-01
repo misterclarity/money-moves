@@ -20,11 +20,13 @@ The web version loads the music separately so the first load is smaller, and cac
 - **2–4 players**: people on one device, CPU players, or friends on their own devices.
 - **Payday budget:** at every Payday you split your paycheck with sliders into needs & bills (cash), wants (fun money) and savings. Presets: ⚖️ 50/30/20, 🐷 Super saver and 🎉 Fun first. You can let the game reuse your split automatically and change it any time under 💰 Money.
 - **Fun money vs. impulse buys:** treats at the Impulse Mall paid from fun money count as planned. Anything beyond that comes out of your cash and counts as an impulse buy on the report card.
+- **😊 Wellbeing:** every player has a wellbeing meter (0–100, starts at 60) that drops at every Payday. Fun money is what keeps it up: in 💰 Money you can spend it on a park day with friends (free, once per Payday), a concert, theatre or museum visit, a massage, a weekend retreat, or a sports club membership that costs a little every Payday and lifts wellbeing every Payday. Donating and planned treats help a little; being sent to Budget Bootcamp and missed loan payments hurt. At 15 or less you burn out: you skip a turn (and on Medium/Hard spend some cash on stress buys). At the end, every point above 50 adds 2 to your score. A 😟 tip and a little rain cloud over the token warn you when it gets low.
+- **Taxes like real life (Medium & Hard):** income tax is taken out of every paycheck, so the Payday budget splits your take-home (net) pay. The 🧾 Tax Office tile taxes the side-hustle income your ventures earned since your last visit. Money you keep isn't taxed again.
 - **Trading:** under 🏪 Ventures → **🤝 Trade with another player**, offer ventures and/or cash to any player and ask for theirs in return. The other player can accept, decline or send a **🔁 counter-offer** (up to two rounds of back-and-forth). CPU players accept fair deals, ask for more cash when an offer is too low, and sometimes make offers themselves to complete a set. Ventures keep their ⭐ upgrades when they change hands.
 - **Insurance:** in 💰 Money, buy 🛡️ insurance for a small premium at sign-up and every Payday. When a Life Happens card breaks your phone, laptop or bike, or you have an accident, you pay only the deductible. The report card shows premiums paid vs. what insurance covered.
 - **Courses:** also in 💰 Money, take a 🎓 course to raise your paycheck for the rest of the game. The panel shows how many Paydays it takes to pay for itself and how many are left, so starting early pays off.
 - **Stock market:** under 💰 Money → **📈 Investments**, buy and sell an index fund (all levels) and, on Medium and Hard, the riskier TrendTech stock. Prices move every round with small ups and downs, the occasional crash or boom, and a long-term upward trend for the index. Landing on the 📈 Stock Market tile pays a 3% dividend on your index fund. Investments count toward net worth and are sold automatically before you'd have to borrow or sell a venture. The 📈 chip in the top bar shows how the index moved last round.
-- **Badges:** 20 🏅 badges for smart money moves (reach your goal, save 30%+ at 3 Paydays, skip impulse buys, pay off a loan, …). Tap **🏅 Badges** on the start screen to see the collection on this device.
+- **Badges:** 21 🏅 badges for smart money moves (reach your goal, save 30%+ at 3 Paydays, skip impulse buys, pay off a loan, …). Tap **🏅 Badges** on the start screen to see the collection on this device.
 - **Net-worth chart:** the game-over report shows every player's net worth round by round. Hover or tap the chart to see the exact values.
 - **Money lessons built into the rules**: compound interest, side-hustle ventures that earn income, a quiz, surprise "Life Happens" cards, taxes and savings goals. Every game ends with a report card.
 - **English and German:** switch with **EN / DE** on the setup screen (German defaults to euros, and you can pick **$ / €** separately). In multiplayer, every player picks their own language (in the lobby or the ☰ menu) and sees popups, messages and the game log in it; amounts use the host's currency.
@@ -44,7 +46,8 @@ The web version loads the music separately so the first load is smaller, and cac
 | Buy ventures, customer fees, full-set bonus, trading | ✅ | ✅ | ✅ |
 | Money Quiz | 3 choices | 4 choices | 4 choices + credit questions |
 | ⭐ Venture upgrades (⭐ on any venture; a full set unlocks ⭐⭐ and ⭐⭐⭐) | – | ✅ | ✅ |
-| 🧾 Income tax (Easy: optional "Give Back" donation) | – | ✅ | ✅ |
+| 🧾 Income tax from every paycheck + Tax Office for side-hustle income (Easy: optional "Give Back" donation instead) | – | ✅ | ✅ |
+| 😊 Wellbeing drop per Payday | 10 | 12 | 14 |
 | Bigger surprise costs | – | ✅ | ✅ |
 | When you can't pay | Safety net covers it, but you go to Budget Bootcamp and skip a turn | Ventures sold at half price, then bankruptcy | Loan up to your credit limit, then sales, then bankruptcy |
 | 💳 Borrowing and loans | – | – | ✅ |
