@@ -33,5 +33,21 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/shot-phone.jpg",
+      "sizes": "720x1558",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Playing on a phone"
+    },
+    {
+      "src": "icons/shot-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Playing on a computer"
+    }
   ]
 }

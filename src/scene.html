@@ -1,0 +1,20 @@
+<a-scene renderer="antialias: true; colorManagement: true" shadow="type: pcf; autoUpdate: false" vr-mode-ui="enabled: false"
+  device-orientation-permission-ui="enabled: false"
+  background="color: #0d1626" fog="type: linear; color: #0d1626; near: 30; far: 70" loading-screen="enabled: false">
+  <a-entity id="cam" camera="fov: 50; near: 0.5; far: 200" orbit-cam></a-entity>
+
+  <a-entity light="type: hemisphere; color: #dfe9ff; groundColor: #3a2a1a; intensity: 1.1"></a-entity>
+  <a-entity light="type: ambient; color: #ffffff; intensity: 0.35"></a-entity>
+  <a-entity id="sun" light="type: directional; color: #fff4e0; intensity: 2.4; castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048;
+     shadowCameraLeft: -9; shadowCameraRight: 9; shadowCameraTop: 9; shadowCameraBottom: -9; shadowCameraNear: 1; shadowCameraFar: 40; shadowBias: -0.0005"
+     position="6 14 8"></a-entity>
+
+  <a-entity id="board"></a-entity>
+  <a-entity id="world" world></a-entity>
+  <a-entity id="center" board-center></a-entity>
+
+  <a-entity id="dieA" die position="-0.55 0.285 1.55"></a-entity>
+  <a-entity id="dieB" die position="0.6 0.285 1.75" rotation="0 25 0"></a-entity>
+
+  <a-entity id="marker" follow-turn></a-entity>
+</a-scene>

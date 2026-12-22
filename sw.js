@@ -1,5 +1,5 @@
-/* Money Moves service worker — makes the installed app work offline. Version e16e403b26 */
-const CACHE = 'mm-e16e403b26';
+/* Money Moves service worker — makes the installed app work offline. Version 49994397ca */
+const CACHE = 'mm-49994397ca';
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-64.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -21,9 +21,12 @@ self.addEventListener('fetch', e => {
   const scope = new URL(self.registration.scope);
   const isApp = url.pathname === scope.pathname || url.pathname === scope.pathname + 'index.html';
   if (isApp) {
-    // the game page: newest version when online, cached copy when offline
-    e.respondWith(fetch(req).then(res => keep(new Request(scope.href), res))
-      .catch(() => caches.match(scope.href).then(r => r || caches.match('index.html'))));
+    // the game page: the newest version, or the saved copy when there is no answer within 4 seconds (a weak phone signal)
+    const fresh = fetch(req).then(res => keep(new Request(scope.href), res));
+    e.waitUntil(fresh.catch(() => {}));
+    e.respondWith(caches.match(scope.href).then(r => r || caches.match('index.html')).then(saved => saved
+      ? Promise.race([fresh.then(res => res.ok ? res : saved, () => saved), new Promise(r => setTimeout(() => r(saved), 4000))])
+      : fresh));
     return;
   }
   if (url.pathname.endsWith('money-moves-offline.html')) return;   // big download: always from the network

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1626">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Money Moves: a 3D board game that teaches teens budgeting, saving, investing and avoiding debt. Works offline, in English or German, with device-to-device multiplayer.">
+<!--__PWA_HEAD__-->
+<title>Money Moves — the 3D money-management board game</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+
+<!-- ================= shown while the game loads ================= -->
+<div id="splash"><div class="logo">💸 MONEY <span>MOVES</span></div><div class="sbar"><i></i></div><p id="smsg" role="alert"></p></div>
+<noscript><p class="nojs">Money Moves needs JavaScript. · Money Moves braucht JavaScript.</p></noscript>
+<script>
+/* say so when the game can't start: no WebGL 2, or loading failed */
+(function(){
+  var de = /^de\b/i.test(navigator.language || ''), say = function(en, d){ var s = document.getElementById('splash'); if (s){ s.className = 'err'; document.getElementById('smsg').textContent = de ? d : en; } };
+  try { var c = document.createElement('canvas'), gl = c.getContext('webgl2'); if (!gl) throw 0; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+  catch(e){ say('Money Moves draws in 3D and needs WebGL 2. Please update your browser, or turn on hardware acceleration in its settings.', 'Money Moves zeichnet in 3D und braucht WebGL 2. Bitte aktualisiere deinen Browser oder schalte in den Einstellungen die Hardwarebeschleunigung ein.'); }
+  window.addEventListener('load', function(){ setTimeout(function(){ if (!window.MoneyMoves) say('Loading didn’t work. Please reload the page.', 'Das Laden hat nicht geklappt. Bitte lade die Seite neu.'); }, 20000); });
+  window.debug = window.debug || 'mm';      /* A-Frame would like to be loaded in <head>; here it comes after the loading screen, so that something is visible sooner */
+})();
+</script>
+<script>/* A-Frame 1.8.0 — MIT License — https://aframe.io — inlined so this page works fully offline */
+/*__AFRAME__*/
+</script>
+<script>if (window.debug === 'mm') delete window.debug;</script>
+<script>/* Embedded audio (base64 MP3). Sound effects: Kenney.nl & Beatscribe (CC0). Music: Kevin MacLeod, incompetech.com (CC BY 4.0); HoliznaCC0 (CC0). */
+/*__AUDIO__*/
+</script>
+<script>/* qrcode-generator (MIT, Kazuhiko Arase) and jsQR (Apache-2.0, Cosmo Wolfe) — inlined for offline QR invites */
+/*__QRLIBS__*/
+</script>
+<script>
+/* =====================================================================
+   MONEY MOVES — game logic, A-Frame components, multiplayer
+   ===================================================================== */
+(function(){
+'use strict';
+/*__GAME__*/
+})();
+</script>
+
+/*__SCENE__*/
+
+
+<!-- ================= HUD ================= -->
+<main>
+<div id="ui" class="hidden">
+  <div id="top">
+    <div id="bar">
+      <div class="brand pe">💸<span class="bt"> MONEY <b>MOVES</b></span></div>
+      <div id="round" class="pill pe"></div>
+      <div id="diffChip" class="pill pe"></div>
+      <button id="mktChip" class="pill pe"></button>
+      <div id="netChip" class="pill pe hidden"></div>
+      <div class="spacer"></div>
+      <button class="icon-btn pe on" id="bCam" aria-pressed="true" data-i18n-title="Camera: follow the player / whole board" data-icon="cam"></button>
+      <button class="icon-btn pe on" id="bSound" data-i18n-title="Sound &amp; music" data-icon="music"></button>
+      <button class="icon-btn pe" id="bLog" data-i18n-title="Game log" data-icon="log"></button>
+      <button class="icon-btn pe" id="bHelp" data-i18n-title="How to play" data-icon="help"></button>
+      <button class="icon-btn pe" id="bMenu" data-i18n-title="Menu" data-icon="menu"></button>
+    </div>
+    <div id="players" class="pe"></div>
+  </div>
+  <div id="bottom">
+    <div id="action" class="pe">
+      <div id="status" role="status"><span class="dot"></span><span id="statusText">…</span><span id="diceOut"></span></div>
+      <button id="mine"></button>
+      <div id="btns">
+        <button class="btn" id="bMoney" data-i18n data-ic>💰 Money</button>
+        <button class="btn" id="bVent" data-i18n data-ic>🏪 Ventures</button>
+        <button class="btn primary next" id="bRoll" data-i18n>🎲 Roll</button>
+        <button class="btn gold next" id="bEnd" data-i18n>End turn ➜</button>
+        <button class="btn next" id="bSkip" data-i18n>⏩ Speed up</button>
+        <button class="btn gold next" id="bRes" data-i18n>🏆 Results</button>
+        <button class="btn primary next" id="bAgain" data-i18n>🔁 Play again</button>
+      </div>
+      <button id="tip"></button>
+    </div>
+  </div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="info" class="hidden pe"></div>
+<div id="modal"></div>
+<div id="scanner" class="hidden"><div class="scan-card"><video id="scv" playsinline muted></video><div id="scs" class="muted"></div><button class="btn" id="scX" data-i18n>Cancel</button></div></div>
+
+<!-- ================= SETUP ================= -->
+<div id="setup" class="overlay">
+  <div class="setup-card">
+    <div class="setup-top">
+      <div class="logo">💸 MONEY <span>MOVES</span></div>
+      <div class="langbox">
+        <div class="mini-segs" id="langSeg"><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
+        <div class="mini-segs" id="curSeg"><button data-cur="USD">$</button><button data-cur="EUR">€</button></div>
+      </div>
+    </div>
+    <div class="setup-main">
+    <p class="tagline" data-i18n>Buy side hustles, dodge impulse buys, beat debt and hit your savings goal. Highest score wins.</p>
+    <div class="lbl" data-i18n>Players (2–4)</div>
+    <div id="srows"></div>
+    <button class="btn ghost" id="bAddP" data-i18n>＋ Add player</button>
+    <div class="lbl" data-i18n>Difficulty</div>
+    <div class="segs" id="diff">
+      <button data-d="easy"></button>
+      <button data-d="medium"></button>
+      <button data-d="hard"></button>
+    </div>
+    <details id="dmore"><summary id="dsum"></summary><ul class="dfeat" id="dfeat"></ul></details>
+    <div class="lbl" data-i18n>Game length</div>
+    <div class="segs" id="len">
+      <button data-r="12"></button>
+      <button data-r="20" class="sel"></button>
+      <button data-r="30"></button>
+    </div>
+    <div class="lbl" data-i18n>Options</div>
+    <div class="opts"><button class="opt" id="optFast"></button><button class="opt" id="optGuide"></button></div>
+    <div class="setup-actions">
+      <button class="btn" id="bHow" data-i18n>❓ How to play</button>
+      <button class="btn" id="bJoin" data-i18n>📡 Join a friend’s game</button>
+      <button class="btn" id="bSoundSetup" data-i18n>🎵 Sound &amp; music</button>
+      <button class="btn" id="bBadges" data-i18n>🏅 Badges</button>
+      <button class="btn hidden" id="bInstall" data-i18n>📲 Install app</button>
+    </div>
+    <div class="foot"><span data-i18n>Works offline · auto-saves on this device · for play across devices, set a player to <b>📡 Other device</b></span><span id="offlineLink" class="hidden"> · <a href="money-moves-offline.html" download data-i18n>⬇ Download the single-file offline version</a></span></div>
+    </div>
+    <div class="setup-go">
+      <button class="btn hidden" id="bContinue"></button>
+      <button class="btn primary" id="bStart" data-i18n>▶ Start game</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GUEST LOBBY ================= -->
+<div id="lobby" class="overlay hidden">
+  <div class="setup-card">
+    <div class="setup-top">
+      <div class="logo">💸 MONEY <span>MOVES</span></div>
+      <div class="langbox"><div class="mini-segs" id="lobbyLang"><button data-lang="en">EN</button><button data-lang="de">DE</button></div></div>
+    </div>
+    <div class="setup-main">
+      <p class="tagline" data-i18n>📡 You’re connected! Waiting for the host to start the game…</p>
+      <div id="lobbyList"></div>
+      <div class="setup-actions"><button class="btn" id="bLeave" data-i18n>Leave</button></div>
+    </div>
+  </div>
+</div>
+</main>
+</body>
+</html>
