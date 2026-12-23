@@ -1,0 +1,19 @@
+{
+  "name": "money-moves-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Meeting point for Money Moves games on several devices (Cloudflare Worker)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ORIGINS": { "description": "Web address of the game. Leave it as it is." }
+    }
+  }
+}
