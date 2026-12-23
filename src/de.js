@@ -661,5 +661,5 @@ const DE = {
 '📡 Invite friends':'📡 Freunde einladen',
 '🎟️ Join a game':'🎟️ Mitspielen',
 'Works offline · auto-saves on this device':'Funktioniert offline · speichert automatisch auf diesem Gerät',
-'Pick your token and your savings goal. Keep this page open; if your phone goes to sleep, you get back in by yourself.':'Such dir Spielfigur und Sparziel aus. Lass diese Seite offen; wenn dein Handy einschläft, kommst du von selbst wieder hinein.',
+'Pick your token and your savings goal. Keep this page open; if your phone goes to sleep, you get back in automatically.':'Such dir Spielfigur und Sparziel aus. Lass diese Seite offen; wenn dein Handy einschläft, kommst du von selbst wieder hinein.',
 };
