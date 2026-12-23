@@ -181,7 +181,7 @@ function openBudgetUI(pi, gross, tax=0){
 
 /* ---------------- player actions (local, or sent by a guest device) ---------------- */
 const ALL = 1e9;
-function act(pi, a){ if (!mayAct(pi, a)) return; if (NET.role === 'guest'){ netSend({t:'act', a}); return; } applyAct(pi, a); if (PANEL) PANEL.rerender(); }
+function act(pi, a){ if (!mayAct(pi, a)){ if (NET.role === 'guest' && NET.st !== 'on') toast(L('📡 No connection right now. Try again in a moment.'), 'warn', true); return; } if (NET.role === 'guest'){ netSend({t:'act', a}); return; } applyAct(pi, a); if (PANEL) PANEL.rerender(); }
 function applyAct(pi, a){
   const p = S.players[pi]; if (!p || p.out || S.over) return;
   const v = Math.max(0, Math.floor(+a.v || 0)), d = D();
@@ -210,7 +210,7 @@ function applyAct(pi, a){
   updateUI(); save();
 }
 /** may this device do action a for player pi right now? (for guests the host checks again) */
-function mayAct(pi, a){ const p = S.players[pi]; return !!p && !p.out && (NET.role === 'guest' ? pi === NET.mySeat : p.ctrl === 'local') && actAllowed(pi, a); }
+function mayAct(pi, a){ const p = S.players[pi]; return !!p && !p.out && (NET.role === 'guest' ? pi === NET.mySeat && NET.st === 'on' : p.ctrl === 'local') && actAllowed(pi, a); }
 function actAllowed(pi, a){ if (S.over) return false;
   if (a.k === 'budget') return true;                 // a player may change their own budget any time
   if (S.turn !== pi) return false;
@@ -358,8 +358,9 @@ function showTileInfo(i){
 /* ---------------- UI render ---------------- */
 let tipIdx = 0;
 function seatTag(p, k){
-  if (NET.role === 'guest') return k === NET.mySeat ? L('You') : p.ctrl === 'cpu' ? 'CPU' : L('Player');
-  return p.ctrl === 'cpu' ? 'CPU' : p.ctrl === 'remote' ? '📡 Online' : S.players.filter(x => x.ctrl === 'local').length > 1 ? L('Here') : L('You'); }
+  if (p.ctrl === 'cpu') return 'CPU'; if (p.ctrl === 'remote' && p.away) return p.cpu ? 'CPU' : L('💤 Away');
+  if (NET.role === 'guest') return k === NET.mySeat ? L('You') : L('Player');
+  return p.ctrl === 'remote' ? '📡 Online' : S.players.filter(x => x.ctrl === 'local').length > 1 ? L('Here') : L('You'); }
 const setText = (el, t) => { t = String(t); if (el && el.textContent !== t) el.textContent = t; };
 const setHtml = (el, h) => { if (el && el._h !== h){ el._h = h; el.innerHTML = h; } };
 /** the seat whose money the bottom panel shows on phones: the person playing now, else the first one on this device */
@@ -405,9 +406,9 @@ function updateUI(){
   const mc = $('#mktChip'), lr = S.mkt ? Math.round(S.mkt.last.idx*100)/100 : 0;
   setHtml(mc, `${lr < 0 ? '📉' : '📈'}<b class="${lr < 0 ? 'bad-t' : 'good-t'}"> ${signedPct(lr)}</b>`); mc.title = L('Stock market: the index moved {p} last round', {p:signedPct(lr)});
   const nc = $('#netChip');
-  if (NET.role === 'host'){ const n = Object.values(NET.peers).filter(x => x.open).length; nc.classList.remove('hidden'); setHtml(nc, `📡 <b>${n}</b>`); nc.title = L('Hosting: {k} device(s) connected', {k:n}); }
-  else if (NET.role === 'guest'){ nc.classList.remove('hidden'); setHtml(nc, `📡<b class="bt"> ${L('Online')}</b>`); nc.title = L('Connected to host'); }
-  else nc.classList.add('hidden');
+  nc.classList.toggle('hidden', !NET.role); nc.classList.toggle('off', NET.role === 'host' ? Room.on && !Room.up : NET.st !== 'on');
+  if (NET.role === 'host'){ const n = openPeers().length; setHtml(nc, `📡 <b>${n}</b>`); nc.title = L('Friends: {k} connected', {k:n}); }
+  else if (NET.role === 'guest'){ setHtml(nc, `📡<b class="bt"> ${L('Online')}</b>`); nc.title = L('Playing with friends'); }
   renderCards(); renderMine();
   const p = cur(); if (!p) return;
   $('#status .dot').style.background = p.color;
@@ -417,11 +418,12 @@ function updateUI(){
   else if (phase === 'roll') text = L('{n}, roll the dice!', {n:p.name});
   else if (phase === 'manage') text = L('{n}, what’s your next move?', {n:p.name});
   else if (p.cpu) text = L('{n} (CPU) is thinking…', {n:p.name});
-  else if (!me) text = L('Waiting for {n}…', {n:p.name});
+  else if (!me) text = p.away ? L('{n} is away. One moment…', {n:p.name}) : L('Waiting for {n}…', {n:p.name});
   else text = L('{n}’s turn…', {n:p.name});
   setText($('#statusText'), text);
   // one main button for what comes next: roll, end the turn, hurry the computer players, or the results
-  const skip = phase === 'wait' && p.cpu && !NET.role && homeSeat() >= 0; $('#action').dataset.phase = skip ? 'skip' : phase;
+  const skip = phase === 'wait' && p.cpu && homeSeat() >= 0 && (!NET.role || (NET.role === 'host' && !openPeers().length)), step = phase === 'wait' && !skip && mayStepIn(); $('#action').dataset.phase = skip ? 'skip' : step ? 'step' : phase;
+  if (step) setText($('#bStep'), L('🤖 Play for {n}', {n:waitingFor().p.name}));
   $('#bRoll').disabled = phase !== 'roll'; $('#bEnd').disabled = phase !== 'manage'; $('#bSkip').disabled = !skip || HURRY;
   $('#bMoney').disabled = $('#bVent').disabled = !(phase === 'roll' || phase === 'manage'); $('#bAgain').classList.toggle('hidden', NET.role === 'guest');
   const turn = [S.gameId, S.round, S.turn].join('|'); if (phase === 'roll' && cued !== turn){ cued = turn; if (S.players.length > 1){ buzz([25, 60, 25]); Sound.play('toggle'); } }      // your turn!

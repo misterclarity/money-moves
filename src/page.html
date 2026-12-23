@@ -59,7 +59,7 @@
       <div id="round" class="pill pe"></div>
       <div id="diffChip" class="pill pe"></div>
       <button id="mktChip" class="pill pe"></button>
-      <div id="netChip" class="pill pe hidden"></div>
+      <button id="netChip" class="pill pe hidden"></button>
       <div class="spacer"></div>
       <button class="icon-btn pe on" id="bCam" aria-pressed="true" data-i18n-title="Camera: follow the player / whole board" data-icon="cam"></button>
       <button class="icon-btn pe on" id="bSound" data-i18n-title="Sound &amp; music" data-icon="music"></button>
@@ -79,6 +79,7 @@
         <button class="btn primary next" id="bRoll" data-i18n>🎲 Roll</button>
         <button class="btn gold next" id="bEnd" data-i18n>End turn ➜</button>
         <button class="btn next" id="bSkip" data-i18n>⏩ Speed up</button>
+        <button class="btn next" id="bStep"></button>
         <button class="btn gold next" id="bRes" data-i18n>🏆 Results</button>
         <button class="btn primary next" id="bAgain" data-i18n>🔁 Play again</button>
       </div>
@@ -86,6 +87,7 @@
     </div>
   </div>
 </div>
+<div id="netbar" class="hidden" role="status"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="info" class="hidden pe"></div>
 <div id="modal"></div>
@@ -103,6 +105,7 @@
     </div>
     <div class="setup-main">
     <p class="tagline" data-i18n>Buy side hustles, dodge impulse buys, beat debt and hit your savings goal. Highest score wins.</p>
+    <div class="together"><button class="btn gold" id="bInvite" data-i18n>📡 Invite friends</button><button class="btn" id="bJoin" data-i18n>🎟️ Join a game</button></div>
     <div class="lbl" data-i18n>Players (2–4)</div>
     <div id="srows"></div>
     <button class="btn ghost" id="bAddP" data-i18n>＋ Add player</button>
@@ -123,14 +126,14 @@
     <div class="opts"><button class="opt" id="optFast"></button><button class="opt" id="optGuide"></button></div>
     <div class="setup-actions">
       <button class="btn" id="bHow" data-i18n>❓ How to play</button>
-      <button class="btn" id="bJoin" data-i18n>📡 Join a friend’s game</button>
       <button class="btn" id="bSoundSetup" data-i18n>🎵 Sound &amp; music</button>
       <button class="btn" id="bBadges" data-i18n>🏅 Badges</button>
       <button class="btn hidden" id="bInstall" data-i18n>📲 Install app</button>
     </div>
-    <div class="foot"><span data-i18n>Works offline · auto-saves on this device · for play across devices, set a player to <b>📡 Other device</b></span><span id="offlineLink" class="hidden"> · <a href="money-moves-offline.html" download data-i18n>⬇ Download the single-file offline version</a></span></div>
+    <div class="foot"><span data-i18n>Works offline · auto-saves on this device</span><span id="offlineLink" class="hidden"> · <a href="money-moves-offline.html" download data-i18n>⬇ Download the single-file offline version</a></span></div>
     </div>
     <div class="setup-go">
+      <button class="btn gold hidden" id="bBack"></button>
       <button class="btn hidden" id="bContinue"></button>
       <button class="btn primary" id="bStart" data-i18n>▶ Start game</button>
     </div>
@@ -145,7 +148,8 @@
       <div class="langbox"><div class="mini-segs" id="lobbyLang"><button data-lang="en">EN</button><button data-lang="de">DE</button></div></div>
     </div>
     <div class="setup-main">
-      <p class="tagline" data-i18n>📡 You’re connected! Waiting for the host to start the game…</p>
+      <p id="lobbyMsg" role="status"></p>
+      <p class="tagline" data-i18n>Pick your token and your savings goal. Keep this page open; if your phone goes to sleep, you get back in by yourself.</p>
       <div id="lobbyList"></div>
       <div class="setup-actions"><button class="btn" id="bLeave" data-i18n>Leave</button></div>
     </div>

@@ -10,10 +10,11 @@ const SAVE_KEY = 'moneymoves-save-v3';
 let GEN = 0;
 const halt = () => new Promise(() => {});
 
-/* network state: role = null (single device) | 'host' | 'guest' */
-const NET = { role:null, peers:{}, pc:null, dc:null, mySeat:-1, myRid:null, pending:new Map(), seq:0, panelOpen:{},
-              inGame:false, lobby:null, lost:false };
-const ICE = [{urls:'stun:stun.l.google.com:19302'}];   // only used when online; same-Wi-Fi play works without it
+/* network state (see net.js): role = null (single device) | 'host' | 'guest' */
+const NET = { role:null, pending:new Map(), panelOpen:{}, seq:0, sent:0, alive:0, tick:0, logN:0,
+              /* host */ peers:{}, seats:{}, away:{}, logGame:null, sub:'', turn:'', turnAt:0, acted:0,
+              /* guest */ st:'off', me:null, link:null, mySeat:-1, myRid:null, inGame:false, joined:false, known:false, asking:'', answered:null, asked:0, hostSeen:0, late:false, nap:0, onst:null, onno:null, lobby:null };
+let LOGN = 0;      // log entries written so far (guests only get the new ones)
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
@@ -48,7 +49,7 @@ const tname = i => tx(TILES[i], 'name');
 const goalName = g => tx(g, 'name');
 function angDiff(a,b){ let d = a - b; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return d; }
 /** Can this device act for player p right now? */
-function canControl(p){ if (!p || S.over || p.out) return false; if (NET.role === 'guest') return pidx(p) === NET.mySeat; return p.ctrl === 'local'; }
+function canControl(p){ if (!p || S.over || p.out) return false; if (NET.role === 'guest') return pidx(p) === NET.mySeat && NET.st === 'on'; return p.ctrl === 'local'; }
 
 function tilePos(i){ let gx,gz;
   if (i<=6){ gx=3-i; gz=3; } else if (i<=12){ gx=-3; gz=3-(i-6); } else if (i<=18){ gx=-3+(i-12); gz=-3; } else { gx=3; gz=-3+(i-18); }
@@ -561,7 +562,7 @@ function setClub(p, on){ if (!!on === !!p.club) return false;
   return true; }
 /** fill in fields added in later versions (old saves) */
 function normPlayer(p){
-  const d0 = {skipWhy:'', wb:WB_START, club:false, clubPaid:0, wbAt:-1, parkAt:-1, paydays:0, burnouts:0, wbSpent:0, wbStreak:0, taxPaid:0, hustleSinceTax:0, invIn:0, invOut:0, divs:0, holdRounds:0, funMoney:0, trades:0, ins:false, insPaid:0, insSaved:0, claims:0, insDecided:false, eduSpent:0, eduDisc:0, skips:0, goodBudgets:0, smart:0, hadDebt:false};
+  const d0 = {away:false, skipWhy:'', wb:WB_START, club:false, clubPaid:0, wbAt:-1, parkAt:-1, paydays:0, burnouts:0, wbSpent:0, wbStreak:0, taxPaid:0, hustleSinceTax:0, invIn:0, invOut:0, divs:0, holdRounds:0, funMoney:0, trades:0, ins:false, insPaid:0, insSaved:0, claims:0, insDecided:false, eduSpent:0, eduDisc:0, skips:0, goodBudgets:0, smart:0, hadDebt:false};
   for (const k in d0) if (p[k] === undefined) p[k] = d0[k];
   if (!Array.isArray(p.courses)) p.courses = []; if (!Array.isArray(p.badges)) p.badges = [];
   if (!p.units || typeof p.units !== 'object') p.units = {idx:0, stk:0}; return p; }
@@ -602,7 +603,7 @@ function splitPay(gross, b){ gross = Math.max(0, Math.round(gross)); const s = M
 
 /** game log: every entry is kept in both languages, so each device shows its own */
 function log(msg){ const f = typeof msg === 'function' ? msg : () => String(msg), r = `R${S.round} · `;
-  S.log.push({en:r + inLang('en', f), de:r + inLang('de', f)}); if (S.log.length > 120) S.log.shift(); }
+  S.log.push({en:r + inLang('en', f), de:r + inLang('de', f)}); LOGN++; if (S.log.length > 120) S.log.shift(); }
 const logText = l => typeof l === 'string' ? l : (l && (l[LANG] || l.en)) || '';
 /** show a message (tap = close); h may be a function so the host can build it again in each guest's language; local = not sent to guests */
 function toast(h, kind='', local=false){ const html = typeof h === 'function' ? h() : String(h);
@@ -842,17 +843,15 @@ const lessonBox = s => `<div class="lesson">${s}</div>`;
 
 /** Ask the player controlling p a question: a local dialog, or a prompt sent to their device. */
 /** the language a player reads in: guests choose their own */
-const langOf = p => (p && p.ctrl === 'remote' && NET.peers[p.rid] && NET.peers[p.rid].lang) || LANG;
+const langOf = p => (p && p.ctrl === 'remote' && (peerAt(p.rid) || {}).lang) || LANG;
 function ask(p, opts){ const g = GEN; const o = typeof opts === 'function' ? inLang(langOf(p), opts) : opts;
   if (o && o.fastAuto && S.fast){ o.auto = o.fastAuto; } return askRaw(p, o).then(v => g === GEN ? v : halt()); }
 function askRaw(p, opts){
-  if (p.ctrl === 'remote'){
-    const peer = NET.peers[p.rid];
-    if (!peer || !peer.open) return Promise.resolve(defaultAnswer(opts));
-    const id = ++NET.seq, pi = pidx(p);
+  flushState();      // everyone sees the numbers this question is about
+  if (p.ctrl === 'remote'){ if (p.cpu) return Promise.resolve(defaultAnswer(opts));
+    const id = BOOT + '-' + (++NET.seq), pi = pidx(p), peer = peerAt(p.rid);      // without a connection the question waits: for the friend to come back, or for hostTick()
     if (opts.panel) NET.panelOpen[pi] = true;
-    flushState();
-    return new Promise(res => { NET.pending.set(id, {rid:p.rid, opts, res:v => { if (opts.panel) NET.panelOpen[pi] = false; res(v); }}); sendPeer(peer, {t:'prompt', id, opts}); });
+    return new Promise(res => { NET.pending.set(id, {rid:p.rid, opts, t:performance.now(), res:v => { if (opts.panel) NET.panelOpen[pi] = false; res(v); }}); if (peer) sendPeer(peer, {t:'prompt', id, opts}); });
   }
   if (!opts.panel) return modal(opts);
   const pi = pidx(p); NET.panelOpen[pi] = true;

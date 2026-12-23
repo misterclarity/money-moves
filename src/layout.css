@@ -10,6 +10,7 @@
   .brand,.bt,#bLog,#bHelp{display:none}                       /* log and rules are in the ☰ menu */
   .icon-btn{width:44px;height:44px;font-size:19px}
   #bar .pill{height:44px;font-size:13.5px;padding:0 11px}
+  #netChip:not(.hidden) ~ #bSound{display:none}      /* room for 📡; sound is in the menu too */
   #ui{padding:max(8px,var(--st)) max(8px,var(--sr)) max(8px,var(--sb)) max(8px,var(--sl))}
   #top{gap:6px}
 

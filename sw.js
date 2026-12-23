@@ -1,5 +1,5 @@
-/* Money Moves service worker — makes the installed app work offline. Version 49994397ca */
-const CACHE = 'mm-49994397ca';
+/* Money Moves service worker — makes the installed app work offline. Version 2a26ef0b52 */
+const CACHE = 'mm-2a26ef0b52';
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-64.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

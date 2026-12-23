@@ -99,7 +99,7 @@ a-scene{touch-action:none;-webkit-user-select:none;user-select:none}
 #btns{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
 /* the wide button on the right is the next step: roll, end the turn, hurry the computer players, results */
 #btns .next{display:none}
-#action[data-phase=roll] #bRoll,#action[data-phase=wait] #bRoll,#action[data-phase=manage] #bEnd,#action[data-phase=skip] #bSkip,#action[data-phase=over] #bAgain{display:block}
+#action[data-phase=roll] #bRoll,#action[data-phase=wait] #bRoll,#action[data-phase=manage] #bEnd,#action[data-phase=skip] #bSkip,#action[data-phase=step] #bStep,#action[data-phase=over] #bAgain{display:block}
 #action[data-phase=over] #btns{grid-template-columns:1fr 1fr}
 #action[data-phase=over] #bRes{display:block} #action[data-phase=over] :is(#bMoney,#bVent){display:none}
 #action[data-phase=roll] #bRoll,#action[data-phase=manage] #bEnd{--glow:rgba(58,214,199,.4);animation:ready 2.2s ease-in-out infinite} #action[data-phase=manage] #bEnd{--glow:rgba(255,200,80,.4)}
@@ -278,10 +278,23 @@ input[type=checkbox]{accent-color:var(--accent)}
 textarea.code{width:100%;min-height:62px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:8px;resize:vertical;word-break:break-all}
 .qrbox{display:flex;justify-content:center;margin:8px 0}
 .qrbox canvas{width:min(250px,64vw);height:auto;border-radius:10px;image-rendering:pixelated;background:#fff}
+.qrbox.big canvas{width:min(300px,78vw,62vh)}
+#fRoom.off{opacity:.35;pointer-events:none}
+.inv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:10px 0} .inv canvas{width:min(240px,46vw,52vh);height:auto;border-radius:10px;image-rendering:pixelated;background:#fff}
+.inv .btn{display:block;width:100%;margin-top:8px;padding:8px 6px} .inv .btn.hidden{display:none} .inv .gcode{margin:0}
+.gcode{text-align:center;margin:2px 0 8px} .gcode small{display:block;color:var(--muted);font-size:12.5px;font-weight:700}
+.gcode b{font:800 34px/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--gold)} .gcode.one{margin:14px 0 6px}
+.gin{text-transform:uppercase;font:800 20px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center} .gin::placeholder{color:var(--muted);opacity:.45}
+.rowb .finput{flex:1;min-width:0} .rowb .btn.cam{flex:none;width:60px;font-size:20px} .cst.opt:empty{display:none} .btn.big{min-height:52px;font-size:17px}
+.linkb{display:block;margin:12px auto 0;padding:10px 14px;min-height:44px;font:inherit;font-size:13.5px;color:var(--accent);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.more{margin:10px 0 0} .more summary{cursor:pointer;color:var(--muted);font-size:13.5px;padding:10px 0}
+#netbar{position:fixed;left:var(--board-x);transform:translateX(-50%);top:calc(var(--hud-top) + 8px);z-index:16;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(var(--board-w) - 8px);padding:8px 14px;border-radius:999px;background:#3a2a05;border:1px solid rgba(255,200,80,.55);color:#ffe2a0;font-size:13.5px;font-weight:700;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#netbar.hidden{display:none} #netbar i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);animation:blink 1.1s ease-in-out infinite} @keyframes blink{50%{opacity:.25}}
+#netbar:not(.hidden) + #toasts{top:calc(var(--hud-top) + 54px)}
 .rowb{display:flex;gap:8px;margin:6px 0}
 .rowb .btn{flex:1}
 .step{font-weight:800;margin:12px 0 6px}
-.cst{min-height:22px;font-size:13.5px;margin-top:8px;color:var(--muted)}
+.cst{min-height:22px;line-height:1.45;font-size:13.5px;margin-top:8px;color:var(--muted)}
 .cst.good{color:var(--good);font-weight:800} .cst.bad{color:var(--danger)}
 .finput{width:100%;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
 #scanner{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:max(16px,var(--st)) 16px max(16px,var(--sb))}
@@ -315,14 +328,15 @@ textarea.code{width:100%;min-height:62px;font:12px/1.35 ui-monospace,Menlo,Conso
 .srow select option{color:var(--ink);background:#16263f}
 .shape-btn{width:42px;height:42px;border-radius:12px;font-size:20px;line-height:1;color:#fff;border:0;padding:0;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .conn{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;padding:0 0 4px 48px}
-.conn .ok{color:var(--good);font-weight:800}
+.conn .ok{color:var(--good);font-weight:800} .conn .warn-t{color:var(--gold);font-weight:700}
+.srow input[readonly]{opacity:.85;border-style:dashed} .together{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px} .together .btn{min-height:50px;padding:8px 6px}
 #bAddP{color:var(--accent);padding:8px 14px}
 .lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
 .segs{display:flex;gap:6px}
 .segs button{flex:1;min-width:0;min-height:48px;padding:7px 4px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:13.5px}
 .segs button.sel{background:var(--accent);color:#06231f;border-color:transparent}
 .segs small{display:block;font-weight:600;opacity:.8;font-size:11px;line-height:1.25}
-#dmore summary{cursor:pointer;font-size:13px;color:var(--muted);padding:9px 2px 3px;list-style-position:inside} #dmore u{text-underline-offset:3px}
+#dmore summary{cursor:pointer;font-size:13px;color:var(--muted);padding:14px 2px 9px;list-style-position:inside} #dmore u{text-underline-offset:3px}
 .dfeat{list-style:none;padding:8px 12px;margin:6px 0 0;font-size:13px;color:#cfd8e6;display:grid;gap:3px;background:var(--panel2);border-radius:12px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opt{min-height:48px;padding:7px 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--muted)}
@@ -332,7 +346,10 @@ textarea.code{width:100%;min-height:62px;font:12px/1.35 ui-monospace,Menlo,Conso
 .setup-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
 .setup-actions .btn{flex:1 1 150px}
 .foot{font-size:12px;color:var(--muted);margin-top:12px;text-align:center;line-height:1.45}
-.lrow{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);border-radius:12px;margin:6px 0;font-size:14px}
+.lrow{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);border-radius:12px;margin:6px 0;font-size:14px;min-height:44px}
+.lrow .tag{font-size:12px;padding:3px 9px} .lrow .tag.ok{color:var(--good)} .lrow .tag.warn{color:var(--gold)} .lrow .shape-btn{flex:none;display:grid;place-items:center} .lrow.me{outline:2px solid var(--accent)}
+.lrow .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .lrow .who small{color:var(--muted)} .lrow select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;width:100%;min-width:0}
+#lobbyMsg{font-size:17px;line-height:1.4;margin:10px 0 4px}
 
 /* ---------- fast mode: notices that close by themselves ---------- */
 .autobar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}

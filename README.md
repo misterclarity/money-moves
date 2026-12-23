@@ -18,7 +18,7 @@ The web version loads the music separately so the first load is smaller, and cac
 - **A town that grows with the game:** every tile has its own little 3D landmark (a bank with a piggy bank, a stock-market chart that follows the real prices, a campfire at Budget Bootcamp, a siren at Overspent, a spinning coin at Payday, …). Each venture is built as its own business when someone buys it (lemonade stand, dog house, schoolhouse, bakery with a giant cupcake, bike garage, video studio, a startup tower with a rocket that launches, …) and grows taller with every ⭐ upgrade, with a flag and border in the owner's colour.
 - **Money you can see:** coins fly between players, buildings, the bank and the piggy bank in the middle whenever money moves; amounts float up over the tokens; coin towers in the middle show everyone's net worth. Tokens wear what their players have achieved: a 🎓 graduation cap for a course, a 🛡️ shield when insured, a crown for the leader, a golden ring at the savings goal, and an iron ball and chain that grows with debt.
 - **Animation:** the town rises when a game starts, tokens squash and stretch as they hop, the current player's token breathes, markets crash and boom with big arrows, badges pop up as medals, and the winner gets confetti. If the device asks for reduced motion, the game keeps still.
-- **2–4 players**: people on one device, CPU players, or friends on their own devices.
+- **2–4 players**: people on one device, CPU players, or [friends on their own devices](#playing-with-friends).
 - **Payday budget:** at every Payday you split your paycheck with sliders into needs & bills (cash), wants (fun money) and savings. Presets: ⚖️ 50/30/20, 🐷 Super saver and 🎉 Fun first. You can let the game reuse your split automatically and change it any time under 💰 Money → ⚖️ Budget.
 - **Fun money vs. impulse buys:** treats at the Impulse Mall paid from fun money count as planned. Anything beyond that comes out of your cash and counts as an impulse buy on the report card.
 - **😊 Wellbeing:** every player has a wellbeing meter (0–100, starts at 60) that drops at every Payday. Fun money is what keeps it up: under 💰 Money → 😊 Wellbeing you can spend it on a park day with friends (free, once per Payday), a concert, theatre or museum visit, a massage, a weekend retreat, or a sports club membership that costs a little every Payday and lifts wellbeing every Payday. Donating and planned treats help a little; being sent to Budget Bootcamp and missed loan payments hurt. At 15 or less you burn out: you skip a turn (and on Medium/Hard spend some cash on stress buys). At the end, every point above 50 adds 2 to your score. A 😟 tip and a little rain cloud over the token warn you when it gets low.
@@ -44,7 +44,7 @@ The web version loads the music separately so the first load is smaller, and cac
 - **Dialogs slide up from the bottom.** Their buttons stay in view while the text scrolls. Pull a panel down to close it. Pull a question down, or tap 👁, to look at the board before you decide.
 - **The back button** closes what is open, or shows the menu, instead of leaving the game.
 - **In the ☰ menu:** rules, game log, sound, badges, full screen (where the browser allows it), language, fast mode and vibration (Android).
-- **Easy on the battery:** on phones the town is drawn at full speed only while something moves, at half speed while it idles, and rarely behind a dialog. Slow devices get fewer pixels first, then no shadows. The screen stays on during a game until nobody has touched it for four minutes.
+- **Easy on the battery:** on phones the town is drawn at full speed only while something moves, at half speed while it idles, and rarely behind a dialog. Slow devices get fewer pixels first, then no shadows. The screen stays on during a game until nothing has happened for four minutes, and for up to ten while friends are gathering.
 - **Light on data:** with data saver on, music stays off until you switch it on, and it isn't downloaded in advance.
 - **Accessibility:** works with the keyboard (Enter or Space rolls, E ends the turn, Esc closes), page zoom is allowed, and the device's reduced-motion setting is respected.
 
@@ -70,19 +70,26 @@ The web version loads the music separately so the first load is smaller, and cac
 | Credit-card, buy-now-pay-later and payday-loan cards | – | – | ✅ |
 | Starting cash | $400 | $300 | $250 |
 
-## Playing on several devices
+## Playing with friends
 
-Multiplayer runs peer-to-peer over WebRTC, so no game server is involved.
+One device is the host: it runs the game and saves it. Everyone else sees the same board, makes their own moves and picks their own language.
 
-1. **Host:** in setup, set a player to **📡 Other device**. An invite appears as a QR code and as a copyable code.
-2. **Friend:** open this page and tap **📡 Join a friend's game**. Scan the QR code or paste the invite. If the page is served over https (as it is on GitHub Pages), the friend can also scan the invite QR with their phone's camera app, which opens the game with the invite already filled in.
-3. **Friend:** send the reply code back to the host by QR or by pasting it.
-4. **Host:** paste or scan the reply code, then start the game.
+### With a game code (internet)
 
-The host's device runs the game. Guests see the same board and make their own moves, including budgets and trades. If a guest disconnects, a CPU takes over their seat.
+1. **Host:** tap **📡 Invite friends**. You get a QR code, a link and a game code of six characters. They are the same for everyone.
+2. **Friends:** scan the QR code with the phone's camera, open the link, or tap **🎟️ Join a game** and type the code. Enter a name, and you're in. While waiting you can pick your token and savings goal.
+3. **Host:** tap **▶ Start game**.
 
-- Devices on the **same Wi-Fi** can connect even without internet.
-- Devices on **different networks** need internet. The game uses a public STUN server only to find a route between the devices. Some strict networks (school, corporate, some mobile carriers) may block direct connections.
+- **Lost connections come back by themselves**, also when a phone was asleep, changed from Wi-Fi to mobile data, or the page was reloaded. The seat stays reserved. If somebody is away for more than half a minute, the computer does only what is due (rolls, pays bills, declines offers); after three minutes a CPU plays until they return.
+- **If the host's device is asleep**, everyone waits and goes on when it wakes up. After a reload the host taps **↻ Continue**, and the friends are back in their seats.
+- **Joining late:** the code also works while the game is running. A new friend takes over a CPU or an empty seat, or just watches. Somebody who changes to another device gets their seat with the same name. Tap 📡 in the top bar to see the code and who is connected.
+- **Somebody doesn't react?** After a while the host can tap **🤖 Play for …**, and the computer plays that one turn.
+
+The devices meet at a small [Cloudflare Worker](relay/README.md) that only passes messages on. The messages are encrypted with a key made from the game code, and the code itself is never sent. The address of that meeting point is set at the top of `src/net.js`; without one, the game offers only the direct way below.
+
+### Directly (no internet needed)
+
+For devices on the same Wi-Fi or hotspot: tap **No internet? Connect directly** in the invite. Your friend scans your QR code, then you scan theirs, once per friend. The devices then talk to each other over WebRTC, with no server in between. A friend who drops out can be connected again under 📡 during the game. Some strict networks (school, corporate) block direct connections.
 
 ## Files
 
@@ -94,6 +101,7 @@ The host's device runs the game. Guests see the same board and make their own mo
 | `audio/` | Background music |
 | `src/` | The source: page, styles, texts, game code, sound effects and the bundled libraries |
 | `tools/build.py` | Puts the source together into the files above |
+| `relay/` | The meeting point for online games (a small Cloudflare Worker, see its [README](relay/README.md)) |
 
 `index.html`, `money-moves-offline.html`, `sw.js` and `manifest.webmanifest` are generated. To change the game, edit the files in `src/` and run `python3 tools/build.py` (Python 3, nothing else needed).
 
@@ -106,7 +114,8 @@ The host's device runs the game. Guests see the same board and make their own mo
 | `game1.js` | State, sound, textures, camera, money rules, dialogs, guide, turns, tiles, CPU players |
 | `world.js` | The 3D town, tokens' gear and effects |
 | `game2.js` | Trading, budget, money and venture panels, player cards, results |
-| `game3.js` | Multiplayer, start screen, menu, saving and starting |
+| `net.js` | Playing with friends: rooms, direct connections, seats, inviting and joining |
+| `game3.js` | Start screen, menu, saving and starting |
 
 ## Credits: music and sound
 

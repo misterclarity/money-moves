@@ -13,7 +13,7 @@ import base64, hashlib, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, 'src'), (sys.argv[1] if len(sys.argv) > 1 else ROOT)
-GAME = ('content.js', 'core.js', 'de.js', 'device.js', 'game1.js', 'world.js', 'game2.js', 'game3.js')
+GAME = ('content.js', 'core.js', 'de.js', 'device.js', 'game1.js', 'world.js', 'game2.js', 'net.js', 'game3.js')
 STYLES = ('base.css', 'layout.css')
 
 rd = lambda *p: open(os.path.join(*p), encoding='utf-8').read()

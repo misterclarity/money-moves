@@ -74,9 +74,10 @@ const Layout = { rect:{x:0, y:0, w:innerWidth, h:innerHeight},
 const canBuzz = () => isTouch() && typeof navigator.vibrate === 'function';
 function buzz(pattern){ if (!Prefs.buzz || !canBuzz() || document.hidden || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; try { navigator.vibrate(pattern); } catch(e){} }
 
-/** keep the screen on during a game, until nobody has touched it for four minutes */
+/** keep the screen on during a game, until nothing has happened for four minutes (nobody touched it, no friend made a move);
+    while friends are gathering on the start screen, for ten */
 const Awake = { lock:null, touched:0, busy:false,
-  async sync(){ const want = S.phase !== 'setup' && !S.over && !document.hidden && performance.now() - this.touched < 240000;
+  async sync(){ const setup = S.phase === 'setup', quiet = performance.now() - Math.max(this.touched, NET.role ? NET.alive : 0), want = !document.hidden && (setup ? (NET.role === 'guest' || Room.on) && quiet < 600000 : !S.over && quiet < 240000);
     if (!navigator.wakeLock || this.busy || want === !!this.lock) return; this.busy = true;
     try { if (want){ const l = await navigator.wakeLock.request('screen'); this.lock = l; l.addEventListener('release', () => { if (this.lock === l) this.lock = null; }); }
       else { const l = this.lock; this.lock = null; await l.release(); } } catch(e){ this.lock = null; } finally { this.busy = false; } },
